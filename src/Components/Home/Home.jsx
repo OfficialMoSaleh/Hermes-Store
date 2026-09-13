@@ -30,34 +30,55 @@ export default function Home() {
     setVisibleProducts(prevVisible => prevVisible + 15); 
   };
     
-  return <>
-    <div className="container mx-auto my-8">
+  return (
+    <div className="container mx-auto my-8 px-4">
       <MainSlider />
       
       <CategoriesSlider />
 
-      <h2 className="text-2xl lg:text-3xl font-semibold my-4 text-center lg:text-start">Recent Products</h2>
-        {loading ? (
-          <Spinner /> 
-        
+      {/* Section Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between my-6 border-b border-gray-100 pb-3">
+        <div>
+          <h2 className="text-2xl lg:text-3xl font-bold text-gray-900">
+            Featured Products
+          </h2>
+          <p className="text-gray-500 text-sm mt-1">
+            Explore our curated selection of trending and top-rated items
+          </p>
+        </div>
+        {products.length > 0 && (
+          <span className="text-xs sm:text-sm font-semibold text-gray-500 mt-2 sm:mt-0">
+            Showing {Math.min(visibleProducts, products.length)} of {products.length} Products
+          </span>
+        )}
+      </div>
+
+      {loading ? (
+        <Spinner />
       ) : (
-        <div className="flex flex-wrap justify-center my-2">
-          {products.slice(0, visibleProducts).map((product, index) => (
-            <RecentProducts key={index} product={product} />
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6 my-6">
+          {products.slice(0, visibleProducts).map((product) => (
+            <RecentProducts
+              key={product._id || product.id}
+              product={product}
+            />
           ))}
         </div>
       )}
+
       {visibleProducts < products.length && (
-        <div className="flex items-center justify-center">
-          <button onClick={handleShowMore}
-            className="btn w-[20%] mt-7 bg-main py-1 text-white rounded">
-          Show More
-        </button>
+        <div className="flex items-center justify-center my-10">
+          <button
+            onClick={handleShowMore}
+            className="px-8 py-3 bg-green-600 hover:bg-green-700 active:scale-95 text-white font-semibold rounded-xl transition-all duration-300 shadow-md hover:shadow-lg flex items-center gap-2 text-sm sm:text-base"
+          >
+            <span>Discover More Products</span>
+            <span>&darr;</span>
+          </button>
         </div>
       )}
       
       <BrandSlider />
     </div>
-  
-  </>
+  );
 }

@@ -8,22 +8,22 @@ export default function UserContextProvider({children}) {
  const [userData, setUserData] = useState(null);
    const [email, setEmail] = useState('');
 
-   let headers = {
+   const getHeaders = () => ({
       token: localStorage.getItem('userToken'),
-   }
+   });
 
    async function forgetPasswordApi(values) {
-      return axios.post(`https://ecommerce.routemisr.com/api/v1/auth/forgotPasswords`, values, { headers })
+      return axios.post(`https://ecommerce.routemisr.com/api/v1/auth/forgotPasswords`, values, { headers: getHeaders() })
          .then((res) => res).catch((error) => error);
    }
 
    async function verifyResetCodeApi(values) {
-      return axios.post(`https://ecommerce.routemisr.com/api/v1/auth/verifyResetCode`, values, { headers })
+      return axios.post(`https://ecommerce.routemisr.com/api/v1/auth/verifyResetCode`, values, { headers: getHeaders() })
          .then((res) => res).catch((error) => error);
    }
 
    async function resetPasswordApi(values) {
-      return axios.put(`https://ecommerce.routemisr.com/api/v1/auth/resetPassword`, values, { headers })
+      return axios.put(`https://ecommerce.routemisr.com/api/v1/auth/resetPassword`, values, { headers: getHeaders() })
          .then((res) => res).catch((error) => error);
    }
 

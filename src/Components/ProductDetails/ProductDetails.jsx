@@ -1,233 +1,349 @@
-import React, {useContext, useEffect, useState} from "react";
-import {useParams, useNavigate} from "react-router-dom";
+import React, { useContext, useEffect, useState } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
-import {FaHeart, FaStar} from "react-icons/fa";
+import {
+  FaHeart,
+  FaStar,
+  FaShoppingBag,
+  FaTruck,
+  FaUndo,
+  FaShieldAlt,
+} from "react-icons/fa";
 import Spinner from "../Spinner/Spinner";
-import Slider from "react-slick";
-import {CartContext} from "../Context/CartContext";
-import {BiLoaderCircle} from "react-icons/bi";
-import { space } from "postcss/lib/list";
+import { CartContext } from "../Context/CartContext";
+import { userContext } from "../Context/UserContext";
+import { BiLoaderCircle } from "react-icons/bi";
+import RecentProducts from "../RecentProducts/RecentProducts";
+import swal from "sweetalert";
 
 export default function ProductDetails() {
-  const {id} = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
-  const [productDetails, setProductDetails] = useState([]);
+
+  const [productDetails, setProductDetails] = useState(null);
+  const [selectedImage, setSelectedImage] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [addingToCart, setAddingToCart] = useState(false);
-  const [addingToCartIds, setAddingToCartIds] = useState([]);
-  const {addToCart, addToWishList, wishListDetails, removeItemFromWishList} =
-    useContext(CartContext);
+  const [isTogglingWishlist, setIsTogglingWishlist] = useState(false);
 
-  async function detailsData() {
+  const { addToCart, addToWishList, wishListDetails, removeItemFromWishList, isInWishlist } =
+    useContext(CartContext);
+  const { userData } = useContext(userContext);
+
+  async function fetchProductData() {
+    setLoading(true);
     try {
-      const productResponse = await axios.get(
+      const { data } = await axios.get(
         `https://ecommerce.routemisr.com/api/v1/products/${id}`
       );
-      setProductDetails(productResponse.data.data);
-      setLoading(false);
-      const relatedResponse = await axios.get(
-        `https://ecommerce.routemisr.com/api/v1/products`
-      );
-      const allProducts = relatedResponse.data.data;
-      const related = allProducts.filter(
-        (product) =>
-          product.category.name === productResponse.data.data.category.name &&
-          product._id !== id
-      );
-      setRelatedProducts(related);
+      const prod = data.data;
+      setProductDetails(prod);
+      setSelectedImage(prod?.imageCover || prod?.images?.[0] || "");
+
+      // Fetch related products in the same category
+      if (prod?.category?._id || prod?.category?.name) {
+        const relatedRes = await axios.get(
+          `https://ecommerce.routemisr.com/api/v1/products`
+        );
+        const allProds = relatedRes.data.data;
+        const related = allProds
+          .filter(
+            (p) =>
+              (p.category?.name === prod.category?.name ||
+                p.category?._id === prod.category?._id) &&
+              (p._id !== id && p.id !== id)
+          )
+          .slice(0, 5);
+        setRelatedProducts(related);
+      }
     } catch (error) {
-      console.error("Error fetching data: ", error);
+      console.error("Error fetching product details:", error);
+    } finally {
+      setLoading(false);
     }
   }
 
-  const isInWishlist = wishListDetails?.some(
-    (wishlistProduct) => wishlistProduct.id === productDetails.id
-  );
-  const toggleFavorite = () => {
-    if (isInWishlist) {
-      removeItemFromWishList(productDetails.id);
-    } else {
-      addToWishList(productDetails.id);
-    }
-  };
-
   useEffect(() => {
-    detailsData();
+    fetchProductData();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [id]);
 
-  const handleRelatedProductClick = (clickedProduct) => {
-    navigate(`/productdetails/${clickedProduct._id}`);
-  };
+  const productId = productDetails?._id || productDetails?.id;
 
-  const handleAddToCart = async (productId) => {
-    if (productId === productDetails.id) {
-      setAddingToCart(true);
-      await addToCart(productId);
-      setAddingToCart(false);
-    } else {
-      setAddingToCartIds((prev) => [...prev, productId]); // Add product ID to loading state
-      await addToCart(productId);
-      setAddingToCartIds((prev) => prev.filter((id) => id !== productId)); // Remove when done
+  const isFav = isInWishlist
+    ? isInWishlist(productId)
+    : wishListDetails?.some(
+        (item) => (item?._id || item?.id || item) === productId
+      );
+
+  const toggleFavorite = async () => {
+    if (!userData) {
+      swal({
+        title: "Sign In Required",
+        text: "Please sign in first to save this product to your wishlist.",
+        icon: "info",
+        buttons: ["Continue Browsing", "Sign In"],
+      }).then((willLogin) => {
+        if (willLogin) {
+          navigate("/login");
+        }
+      });
+      return;
+    }
+    setIsTogglingWishlist(true);
+    try {
+      if (isFav) {
+        await removeItemFromWishList(productId);
+      } else {
+        await addToWishList(productId);
+      }
+    } finally {
+      setIsTogglingWishlist(false);
     }
   };
 
-  const settings = {
-    dots: false,
-    infinite: true,
-    speed: 2500,
-    slidesToShow: 4,
-    slidesToScroll: 3,
-    arrows: false,
-    autoplay: true,
-    autoplaySpeed: 1000,
-    responsive: [
-      {breakpoint: 1024, settings: {slidesToShow: 3, slidesToScroll: 3}},
-      {breakpoint: 600, settings: {slidesToShow: 2, slidesToScroll: 2}},
-      {breakpoint: 480, settings: {slidesToShow: 1, slidesToScroll: 1}},
-    ],
+  const handleAddToCart = async () => {
+    if (!userData) {
+      swal({
+        title: "Sign In Required",
+        text: "Please sign in first to add products to your shopping cart.",
+        icon: "info",
+        buttons: ["Continue Browsing", "Sign In"],
+      }).then((willLogin) => {
+        if (willLogin) {
+          navigate("/login");
+        }
+      });
+      return;
+    }
+    setAddingToCart(true);
+    try {
+      await addToCart(productId);
+    } finally {
+      setAddingToCart(false);
+    }
   };
 
-  return (
-    <div className="container mx-auto pt-5">
-      <div className="p-1 border-gray-300 border shadow-md rounded-md">
-        <h1 className="text-2xl lg:text-3xl font-semibold my-4 text-center lg:text-start">
-          Product Details
-        </h1>
+  if (loading) {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center">
+        <Spinner />
+      </div>
+    );
+  }
 
-        {loading ? (
-          <Spinner />
-        ) : (
-          <>
-            <div className="flex flex-col md:flex-row items-center border shadow-md p-1">
-              <div className="w-full lg:w-1/2 rounded ">
-                {productDetails.image > 1 ? (
-                  <Slider
-                    infinite
-                    speed={1000}
-                    slidesToShow={1}
-                    slidesToScroll={1}
-                    autoplay
-                    autoplaySpeed={1000}
-                  >
-                    {productDetails.images?.map((image, index) => (
-                      <div className="px-2" key={index}>
-                        <img
-                          src={image}
-                          alt={productDetails.title}
-                          className="lg:w-full w-[250px] h-auto mx-auto "
-                        />
-                      </div>
-                    ))}
-                  </Slider>
-                ) : (
+  if (!productDetails) {
+    return (
+      <div className="container mx-auto my-16 text-center">
+        <h2 className="text-2xl font-bold text-gray-800">Product Not Found</h2>
+        <Link
+          to="/products"
+          className="mt-4 inline-block px-6 py-2.5 rounded-xl bg-green-600 text-white font-semibold"
+        >
+          Browse All Products
+        </Link>
+      </div>
+    );
+  }
+
+  const galleryImages = [
+    productDetails.imageCover,
+    ...(productDetails.images || []),
+  ].filter(Boolean);
+  // remove duplicates
+  const uniqueImages = [...new Set(galleryImages)];
+
+  return (
+    <div className="container mx-auto py-8 px-4">
+      {/* Breadcrumbs */}
+      <nav className="text-xs sm:text-sm text-gray-500 mb-6 flex items-center gap-2 flex-wrap">
+        <Link to="/" className="hover:text-green-600 transition-colors">
+          Home
+        </Link>
+        <span>/</span>
+        <Link to="/products" className="hover:text-green-600 transition-colors">
+          Products
+        </Link>
+        <span>/</span>
+        <span className="text-gray-800 font-medium truncate max-w-xs">
+          {productDetails.title}
+        </span>
+      </nav>
+
+      {/* Main Details Card */}
+      <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-100 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-16">
+        {/* Left Column: Gallery */}
+        <div className="lg:col-span-6 flex flex-col-reverse sm:flex-row gap-4">
+          {/* Thumbnails */}
+          {uniqueImages.length > 1 && (
+            <div className="flex sm:flex-col gap-3 overflow-x-auto sm:overflow-y-auto max-h-[460px] scrollbar-thin py-1 sm:py-0">
+              {uniqueImages.map((img, index) => (
+                <button
+                  key={index}
+                  onClick={() => setSelectedImage(img)}
+                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 p-1 bg-gray-50/50 shrink-0 transition-all ${
+                    selectedImage === img
+                      ? "border-green-600 shadow-md scale-105"
+                      : "border-gray-200 hover:border-gray-300 opacity-70 hover:opacity-100"
+                  }`}
+                >
                   <img
-                    src={productDetails.imageCover}
-                    alt={productDetails.title}
-                    className="max-w-[300px] mx-auto lg:w-[250px] h-auto border border-gray-300 rounded-md shadow-md"
+                    src={img}
+                    alt={`thumbnail ${index}`}
+                    className="w-full h-full object-contain"
                   />
-                )}
-              </div>
-              <div className="w-full md:w-3/4 p-4">
-                <div className="flex items-center justify-between flex-wrap mb-6">
-                  <h2 className="font-medium text-lg lg:text-2xl">
-                    {productDetails.title}
-                  </h2>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Main Large Image */}
+          <div className="flex-1 bg-gray-50/60 rounded-2xl p-4 sm:p-8 flex items-center justify-center min-h-[350px] sm:min-h-[450px] relative border border-gray-100">
+            <img
+              src={selectedImage || productDetails.imageCover}
+              alt={productDetails.title}
+              className="max-h-[400px] w-auto object-contain transition-all duration-300 drop-shadow-md"
+            />
+            <span className="absolute top-4 left-4 bg-orange-600 text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
+              In Stock
+            </span>
+          </div>
+        </div>
+
+        {/* Right Column: Details & Actions */}
+        <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
+          <div>
+            {/* Category & Brand Tag */}
+            <div className="flex items-center justify-between gap-4 mb-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-green-700 bg-green-50 px-3 py-1 rounded-lg border border-green-200">
+                {productDetails.category?.name || "General"}
+              </span>
+
+              {/* Wishlist Button */}
+              <button
+                onClick={toggleFavorite}
+                disabled={isTogglingWishlist}
+                className="w-10 h-10 rounded-full border border-gray-200 hover:border-red-300 flex items-center justify-center bg-white shadow-sm hover:scale-105 transition-all"
+                title={isFav ? "Remove from wishlist" : "Add to wishlist"}
+              >
+                {isTogglingWishlist ? (
+                  <BiLoaderCircle className="animate-spin text-gray-500" />
+                ) : (
                   <FaHeart
-                    onClick={toggleFavorite}
-                    className={`text-2xl cursor-pointer transition-all animate-pulse ${
-                      isInWishlist ? "text-red-500" : "text-black"
+                    className={`text-lg transition-colors ${
+                      isFav ? "text-red-500" : "text-gray-300 hover:text-red-500"
                     }`}
                   />
-                </div>
-                <p className="text-red-700 font-bold text-xl mb-6">
-                  {productDetails.category?.name}
-                </p>
-                <p className="text-gray-500 text-sm lg:text-xl mb-6">
-                  {productDetails.description}
-                </p>
-                <div className="flex justify-between items-center mb-6">
-                  <h3 className="text-xl lg:text-2xl">
-                    {productDetails.price} EGP
-                  </h3>
-                  <h3 className="flex items-center gap-1 bg-white border-gray-300 border py-0.5 px-1 rounded-md shadow-md">
-                    <FaStar className="text-yellow-500" />
-                    {productDetails.ratingsAverage}
-                  </h3>
-                </div>
-                <button
-                  className="flex justify-center items-center bg-green-600 min-w-[200px] 
-                    min-h-[40px] lg:min-w-[250px] lg:min-h-[40px] m-auto text-white text-xl 
-                    hover:bg-orange-600 transition-all duration-500 rounded"
-                  onClick={() => handleAddToCart(productDetails.id)}
-                  disabled={addingToCart}
-                >
-                  {addingToCart ? (
-                    <BiLoaderCircle className="animate-spin text-2xl ml-2" />
-                  ) : (
-                    "Add to Cart"
-                  )}
-                </button>
-              </div>
+                )}
+              </button>
             </div>
 
-            <h1 className="text-2xl lg:text-3xl font-semibold mb-4 text-center lg:text-start my-4">
-              Related Products
+            {/* Title */}
+            <h1 className="text-xl sm:text-3xl font-bold text-gray-900 leading-snug mb-3">
+              {productDetails.title}
             </h1>
 
-            <div className="border p-2">
-              <Slider {...settings}>
-                {relatedProducts.map((product) => (
-                  <div
-                    className="p-2 border"
-                    key={product._id}
-                    onClick={() => handleRelatedProductClick(product)}
-                  >
-                    <div className="w-full cursor-pointer rounded-lg bg-white shadow-md relative">
-                      <img
-                        src={product.imageCover}
-                        alt={product.title}
-                        className="w-full h-[250px] object-contain"
-                      />
-                      <h3 className="font-medium my-2 px-2">
-                        {product.title.split(" ").slice(0, 2).join(" ")}
-                      </h3>
-                      <p className="text-gray-500 px-2">
-                        {product.category?.name}
-                      </p>
-                      <div className="flex items-center justify-between my-2 px-2">
-                        <p>{product.price} EGP</p>
-                        <p className="flex items-center justify-between">
-                          {product.ratingsAverage}
-                          <FaStar className="text-yellow-500 ml-1" />
-                        </p>
-                        <span className="absolute top-0 left-0 bg-orange-600 px-3 py-0.5 rounded-md text-white animate-pulse">
-                          sale
-                        </span>
-                      </div>
-
-                      <button
-                        className="flex justify-center items-center bg-green-600 w-full py-1.5 my-2 mx-auto mb-2 text-white text-lg hover:bg-orange-600 transition-all duration-500 rounded"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleAddToCart(product._id);
-                        }}
-                        disabled={addingToCartIds.includes(product._id)}
-                      >
-                        {addingToCartIds.includes(product._id) ? (
-                          <BiLoaderCircle className="animate-spin text-xl ml-2" />
-                        ) : (
-                          "Add to Cart"
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </Slider>
+            {/* Ratings & Brand */}
+            <div className="flex items-center gap-4 text-sm pb-4 border-b border-gray-100">
+              <div className="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
+                <FaStar className="text-amber-500 text-sm" />
+                <span className="font-bold text-gray-800">
+                  {productDetails.ratingsAverage}
+                </span>
+              </div>
+              <span className="text-gray-500 text-xs sm:text-sm">
+                ({productDetails.ratingsQuantity || 50}+ Customer Ratings)
+              </span>
+              {productDetails.brand?.name && (
+                <span className="text-gray-500 text-xs sm:text-sm ml-auto">
+                  Brand: <strong className="text-gray-800">{productDetails.brand.name}</strong>
+                </span>
+              )}
             </div>
-          </>
-        )}
+
+            {/* Price Row */}
+            <div className="my-5">
+              <div className="flex items-baseline gap-2">
+                <span className="text-3xl sm:text-4xl font-extrabold text-gray-900">
+                  {productDetails.price}
+                </span>
+                <span className="text-lg font-bold text-green-700">EGP</span>
+              </div>
+              <p className="text-xs text-gray-500 mt-1">Price includes all taxes & VAT</p>
+            </div>
+
+            {/* Description */}
+            <div className="space-y-2">
+              <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider">
+                About this item:
+              </h3>
+              <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-line">
+                {productDetails.description}
+              </p>
+            </div>
+          </div>
+
+          {/* Add to Cart Actions */}
+          <div className="pt-6 border-t border-gray-100 space-y-4">
+            <button
+              onClick={handleAddToCart}
+              disabled={addingToCart}
+              className="w-full py-4 px-6 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-bold text-base flex items-center justify-center gap-3 transition-all duration-300 shadow-md hover:shadow-lg active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {addingToCart ? (
+                <>
+                  <BiLoaderCircle className="animate-spin text-2xl" />
+                  <span>Adding to Cart...</span>
+                </>
+              ) : (
+                <>
+                  <FaShoppingBag className="text-lg" />
+                  <span>Add to Shopping Cart</span>
+                </>
+              )}
+            </button>
+
+            {/* Store Guarantees / Perks */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 text-xs text-gray-600">
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-gray-50 border border-gray-100">
+                <FaTruck className="text-green-600 text-base shrink-0" />
+                <span>Fast Nationwide Delivery</span>
+              </div>
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-gray-50 border border-gray-100">
+                <FaUndo className="text-blue-600 text-base shrink-0" />
+                <span>14-Day Free Returns</span>
+              </div>
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-gray-50 border border-gray-100">
+                <FaShieldAlt className="text-amber-600 text-base shrink-0" />
+                <span>100% Genuine Quality</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
+
+      {/* Related Products Section */}
+      {relatedProducts.length > 0 && (
+        <div className="mt-12">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900">
+                Similar Products in {productDetails.category?.name}
+              </h2>
+              <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
+                Customers who viewed this item also explored
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6">
+            {relatedProducts.map((prod) => (
+              <RecentProducts key={prod._id || prod.id} product={prod} />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,34 +1,35 @@
-import React, {useContext, useEffect, useState} from "react";
-import {CartContext} from "../Context/CartContext";
-import {FaHeart, FaStar} from "react-icons/fa";
-import {Link} from "react-router-dom";
+import React, { useContext, useEffect, useState } from "react";
+import { CartContext } from "../Context/CartContext";
+import { FaHeart, FaStar, FaTrashAlt } from "react-icons/fa";
+import { Link } from "react-router-dom";
 import emptyWishList from "../../assets/images/empty-whislist.jpg";
-import {BiLoaderCircle} from "react-icons/bi";
+import { BiLoaderCircle } from "react-icons/bi";
 
 export default function WishList() {
   const {
     getWishListItems,
     addToCart,
     removeItemFromWishList,
-    setWishListDetails,
     wishListDetails,
   } = useContext(CartContext);
 
+  const [loading, setLoading] = useState(true);
   const [loadingItems, setLoadingItems] = useState([]); // Track loading for "Add to Cart"
   const [removingItems, setRemovingItems] = useState([]); // Track loading for removing from wishlist
 
   useEffect(() => {
     const fetchWishList = async () => {
       try {
-        const {data} = await getWishListItems();
-        setWishListDetails(data);
+        await getWishListItems();
       } catch (error) {
         console.error("Error fetching wishlist:", error);
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchWishList();
-  }, [getWishListItems, setWishListDetails]);
+  }, [getWishListItems]);
 
   const handleAddToCart = async (itemId) => {
     setLoadingItems((prev) => [...prev, itemId]);
@@ -42,75 +43,96 @@ export default function WishList() {
   };
 
   const handleRemoveFromWishlist = async (itemId) => {
-    setRemovingItems((prev) => [...prev, itemId]); // Add item to removing state
+    setRemovingItems((prev) => [...prev, itemId]);
     try {
       await removeItemFromWishList(itemId);
     } catch (error) {
       console.error("Error removing from wishlist:", error);
     } finally {
-      setRemovingItems((prev) => prev.filter((id) => id !== itemId)); // Remove item from removing state
+      setRemovingItems((prev) => prev.filter((id) => id !== itemId));
     }
   };
 
   return (
-    <div className="min-h-[100vh]">
-      {wishListDetails?.length > 0 ? (
+    <div className="container mx-auto my-8 px-4 min-h-[70vh]">
+      {loading ? (
+        <div className="flex justify-center items-center h-64">
+          <BiLoaderCircle className="animate-spin text-5xl text-blue-500" />
+        </div>
+      ) : wishListDetails?.length > 0 ? (
         <>
-          <h1 className="text-2xl lg:text-3xl font-semibold my-4 text-center lg:text-start">
-            Your Wishlist
-          </h1>
-          <ul className="flex flex-wrap justify-center my-2">
-            {wishListDetails?.map((item) => {
-              const isInWishlist = wishListDetails?.some(
-                (wishlistProduct) => wishlistProduct.id === item.id
-              );
-              const isLoadingAdd = loadingItems.includes(item.id);
-              const isLoadingRemove = removingItems.includes(item.id);
+          <div className="flex items-center justify-between mb-8 border-b border-gray-100 pb-4">
+            <div>
+              <h1 className="text-2xl lg:text-3xl font-bold text-gray-900">
+                My Wishlist
+              </h1>
+              <p className="text-gray-500 text-sm mt-1">
+                Saved items you love, ready to be added to your cart anytime
+              </p>
+            </div>
+            <span className="px-3.5 py-1.5 bg-red-50 text-red-600 border border-red-200 rounded-full text-xs sm:text-sm font-bold">
+              {wishListDetails.length} {wishListDetails.length === 1 ? "Item" : "Items"}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6">
+            {wishListDetails.map((item) => {
+              const itemId = item._id || item.id;
+              const isLoadingAdd = loadingItems.includes(itemId);
+              const isLoadingRemove = removingItems.includes(itemId);
 
               return (
                 <div
-                  key={item.id}
-                  className="w-full card md:w-1/2 lg:w-1/4 xl:w-1/5 rounded-lg p-2 shadow-md relative"
+                  key={itemId}
+                  className="bg-white rounded-2xl p-3 sm:p-4 border border-gray-100 shadow-sm hover:shadow-xl hover:border-gray-200 transition-all duration-300 flex flex-col justify-between relative group"
                 >
-                  {isLoadingRemove ? (
-                    <BiLoaderCircle className="text-2xl absolute top-2 right-4 text-gray-500 animate-spin" />
-                  ) : (
-                    <FaHeart
-                      onClick={() => handleRemoveFromWishlist(item.id)}
-                      className={`text-2xl absolute top-2 right-4 cursor-pointer transition-all ${
-                        isInWishlist ? "text-red-500" : "text-black"
-                      }`}
-                    />
-                  )}
-                  <Link to={`/productdetails/${item.id}`}>
-                    <div className="bg-white p-4">
+                  {/* Remove Button */}
+                  <button
+                    onClick={() => handleRemoveFromWishlist(itemId)}
+                    disabled={isLoadingRemove}
+                    title="Remove from wishlist"
+                    className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm shadow-md border border-gray-100 flex items-center justify-center text-red-500 hover:bg-red-50 hover:scale-110 active:scale-95 transition-all duration-200"
+                  >
+                    {isLoadingRemove ? (
+                      <BiLoaderCircle className="animate-spin text-sm" />
+                    ) : (
+                      <FaHeart className="text-sm fill-red-500" />
+                    )}
+                  </button>
+
+                  <Link to={`/productdetails/${itemId}`} className="block">
+                    <div className="w-full h-44 sm:h-52 bg-gray-50/50 rounded-xl overflow-hidden flex items-center justify-center p-2 mb-3">
                       <img
                         src={item.imageCover}
                         alt={item.title}
-                        className="w-full h-[250px] object-contain mb-2"
+                        className="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                        loading="lazy"
                       />
-                      <h2 className="text-main text-sm mb-2">{item.name}</h2>
-                      <h2 className="font-medium text-lg">
-                        {item.title?.split(" ").slice(0, 2).join(" ")}
-                      </h2>
-                      <div className="flex justify-between items-center my-2">
-                        <h3>{item.price} EGP</h3>
-                        <h3 className="flex items-center gap-1">
-                          <FaStar className="text-yellow-500" />
-                          {item.ratingsAverage}
-                        </h3>
-                      </div>
+                    </div>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-green-600 block mb-1">
+                      {item.category?.name || item.name || "Product"}
+                    </span>
+                    <h2 className="font-semibold text-gray-800 text-xs sm:text-sm line-clamp-2 h-9 mb-2 group-hover:text-green-600 transition-colors">
+                      {item.title}
+                    </h2>
+                    <div className="flex items-center justify-between my-2">
+                      <span className="text-sm sm:text-base font-bold text-gray-900">
+                        {item.price} <span className="text-xs text-gray-500 font-normal">EGP</span>
+                      </span>
+                      <span className="flex items-center gap-1 text-xs font-semibold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full border border-amber-200">
+                        <FaStar className="text-amber-500 text-[10px]" />
+                        {item.ratingsAverage}
+                      </span>
                     </div>
                   </Link>
+
                   <button
-                    className="flex justify-center items-center bg-green-600 w-full py-1.5 my-2 
-                    mx-auto mb-2 text-white text-lg 
-                    hover:bg-orange-600 transition-all duration-500 rounded disabled:opacity-50"
-                    onClick={() => handleAddToCart(item.id)}
+                    className="flex justify-center items-center bg-green-600 hover:bg-green-700 active:scale-98 w-full py-2 sm:py-2.5 mt-3 text-white font-semibold text-xs sm:text-sm rounded-xl transition-all duration-200 shadow-sm hover:shadow disabled:opacity-50"
+                    onClick={() => handleAddToCart(itemId)}
                     disabled={isLoadingAdd}
                   >
                     {isLoadingAdd ? (
-                      <BiLoaderCircle className="animate-spin text-2xl" />
+                      <BiLoaderCircle className="animate-spin text-lg" />
                     ) : (
                       "Add to Cart"
                     )}
@@ -118,20 +140,30 @@ export default function WishList() {
                 </div>
               );
             })}
-          </ul>
+          </div>
         </>
       ) : (
-        <div className="flex justify-center items-center flex-col gap-2 my-4">
-          <h1 className="my-2 text-3xl font-bold capitalize">
-            Your wishlist is empty.
-          </h1>
+        <div className="flex justify-center items-center flex-col gap-3 my-12 text-center max-w-md mx-auto">
           <img
-            className="w-full h-[400px] object-contain"
+            className="w-full max-w-xs h-56 object-contain"
             src={emptyWishList}
-            alt="emptyWishList"
+            alt="empty wishlist"
           />
+          <h2 className="text-2xl font-bold text-gray-800">
+            Your Wishlist is Empty
+          </h2>
+          <p className="text-gray-500 text-sm">
+            Save items you love by clicking the heart icon on any product, and they'll appear here for quick access.
+          </p>
+          <Link
+            to="/products"
+            className="mt-4 px-8 py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors duration-200 text-sm shadow-md"
+          >
+            Discover Products
+          </Link>
         </div>
       )}
     </div>
   );
 }
+

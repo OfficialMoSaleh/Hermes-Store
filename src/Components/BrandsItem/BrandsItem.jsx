@@ -1,28 +1,29 @@
-import React, { useState, useEffect, useContext } from 'react';
-import axios from 'axios';
-import Spinner from '../Spinner/Spinner';
-import { Link, useParams } from 'react-router-dom';
-import { FaHeart, FaStar } from 'react-icons/fa';
-import { CartContext } from '../Context/CartContext';
-import { BiLoaderCircle } from 'react-icons/bi';
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import Spinner from "../Spinner/Spinner";
+import { Link, useParams } from "react-router-dom";
+import RecentProducts from "../RecentProducts/RecentProducts";
+import { FaChevronRight } from "react-icons/fa";
 
-const Brands = () => {
+export default function BrandsItem() {
   const { id } = useParams();
   const [brand, setBrand] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [brandProducts, setBrandProducts] = useState([]);
-  const [loadingProducts, setLoadingProducts] = useState([]);
-  const { addToCart, addToWishList, wishListDetails, removeItemFromWishList } = useContext(CartContext);
+  const [loading, setLoading] = useState(true);
 
   async function getBrand() {
     try {
-      let { data } = await axios.get(`https://ecommerce.routemisr.com/api/v1/brands/${id}`);
-      setBrand(data.data);
-      let productsResponse = await axios.get(`https://ecommerce.routemisr.com/api/v1/products?brand=${id}`);
-      setBrandProducts(productsResponse.data.data);
-      setLoading(false);
+      setLoading(true);
+      const [brandRes, prodRes] = await Promise.all([
+        axios.get(`https://ecommerce.routemisr.com/api/v1/brands/${id}`),
+        axios.get(`https://ecommerce.routemisr.com/api/v1/products?brand=${id}`),
+      ]);
+      setBrand(brandRes.data.data);
+      setBrandProducts(prodRes.data.data || []);
     } catch (err) {
-      console.log(err);
+      console.error("Error fetching brand details:", err);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -30,109 +31,96 @@ const Brands = () => {
     getBrand();
   }, [id]);
 
-  const handleAddToCart = async (productId, index) => {
-    setLoadingProducts((prevLoading) => [...prevLoading, index]);
-    try {
-      await addToCart(productId);
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoadingProducts((prevLoading) => prevLoading.filter((item) => item !== index));
-    }
-  };
-
   return (
-    <div className="container mx-auto my-8">
-      <h1 className="text-2xl lg:text-3xl font-semibold my-4 text-center lg:text-start">
-        Brand Details
-      </h1>
+    <div className="container mx-auto my-8 px-4 min-h-[70vh]">
+      {/* Breadcrumb Navigation */}
+      <nav className="flex items-center gap-2 text-xs sm:text-sm text-gray-500 mb-6">
+        <Link to="/" className="hover:text-green-600 transition-colors">
+          Home
+        </Link>
+        <FaChevronRight className="text-[10px]" />
+        <Link to="/brands" className="hover:text-green-600 transition-colors">
+          Brands
+        </Link>
+        {brand?.name && (
+          <>
+            <FaChevronRight className="text-[10px]" />
+            <span className="text-gray-900 font-semibold">{brand.name}</span>
+          </>
+        )}
+      </nav>
 
-      {loading ? (
-        <Spinner />
-      ) : brand ? (
-        <div className="bg-white p-4 rounded-lg shadow-md text-center">
-          <img
-            src={brand.image}
-            alt={brand.name}
-            className="w-full h-[250px] object-contain mb-2"
-          />
-          <p className="text-gray-700">{brand.name}</p>
+      {/* Brand Hero Banner */}
+      {brand && (
+        <div className="bg-white rounded-2xl p-6 sm:p-8 mb-8 border border-gray-100 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-5">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border border-gray-100 bg-gray-50 p-3 flex items-center justify-center shrink-0">
+              <img
+                src={brand.image}
+                alt={brand.name}
+                className="max-w-full max-h-full object-contain"
+              />
+            </div>
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-wider text-green-600">
+                Official Brand Store
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">
+                {brand.name}
+              </h1>
+              <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                Authentic and guaranteed items from {brand.name}
+              </p>
+            </div>
+          </div>
+          <div className="text-center sm:text-right shrink-0">
+            <span className="inline-block px-4 py-2 bg-green-50 text-green-700 border border-green-200 rounded-xl text-xs sm:text-sm font-bold">
+              {brandProducts.length} {brandProducts.length === 1 ? "Product" : "Products"} Available
+            </span>
+          </div>
         </div>
-      ) : (
-        <p>No brand found.</p>
       )}
 
+      {/* Products Section Header */}
+      <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-6">
+        <h2 className="text-xl font-bold text-gray-800">
+          Products by {brand?.name || "Brand"}
+        </h2>
+        <Link
+          to="/brands"
+          className="text-xs sm:text-sm font-semibold text-green-600 hover:text-green-700 hover:underline"
+        >
+          All Brands &rarr;
+        </Link>
+      </div>
+
       {loading ? (
         <Spinner />
-      ) : brandProducts.length > 0 ? (
-        <div className="flex flex-wrap justify-evenly my-4">
-          {brandProducts.map((product, index) => {
-            const isInWishlist = wishListDetails?.some(
-              (wishlistProduct) => wishlistProduct.id === product.id
-            );
-            const toggleFavorite = () => {
-              if (isInWishlist) {
-                removeItemFromWishList(product.id);
-              } else {
-                addToWishList(product.id);
-              }
-            };
-
-            const isProductLoading = loadingProducts.includes(index);
-
-            return (
-              <div
-                key={index}
-                className="card w-full md:w-1/2 lg:w-1/4 xl:w-1/5 rounded-lg p-2 shadow-md relative"
-              >
-                <FaHeart
-                  onClick={toggleFavorite}
-                  className={`text-2xl top-0 right-0 cursor-pointer transition-all ${
-                    isInWishlist ? "text-red-500" : "text-black"
-                  }`}
-                />
-                <Link to={`/productdetails/${product.id}`}>
-                  <div className="bg-white p-4">
-                    <img
-                      src={product.imageCover}
-                      alt={product.title}
-                      className="w-full h-[250px] object-cover mb-2"
-                    />
-                    <h2 className="text-main text-sm mb-2">{product.name}</h2>
-                    <h2 className="font-medium text-lg">
-                      {product.title.split(" ").slice(0, 2).join(" ")}
-                    </h2>
-                    <div className="flex justify-between items-center my-2">
-                      <h3>{product.price} EGP</h3>
-                      <h3 className="flex items-center gap-1">
-                        <FaStar className="text-yellow-500" />
-                        {product.ratingsAverage}
-                      </h3>
-                    </div>
-                  </div>
-                </Link>
-                <button
-                  className="flex justify-center items-center bg-green-600 w-full py-1.5 my-2 
-                    mx-auto mb-2 text-white text-lg 
-                    hover:bg-orange-600 transition-all duration-500 rounded"
-                  onClick={() => handleAddToCart(product.id, index)}
-                  disabled={isProductLoading}
-                >
-                  {isProductLoading ? (
-                    <BiLoaderCircle className="animate-spin text-2xl ml-2" />
-                  ) : (
-                    "Add to Cart"
-                  )}
-                </button>
-              </div>
-            );
-          })}
+      ) : brandProducts?.length > 0 ? (
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6">
+          {brandProducts.map((product) => (
+            <RecentProducts
+              key={product._id || product.id}
+              product={product}
+            />
+          ))}
         </div>
       ) : (
-        <p className="text-center text-gray-500 mt-4">Products coming soon!</p>
+        <div className="text-center py-16 bg-white rounded-2xl border border-gray-100 shadow-sm max-w-md mx-auto my-8">
+          <p className="text-lg font-bold text-gray-800 mb-2">
+            No products found for this brand
+          </p>
+          <p className="text-sm text-gray-500 mb-6">
+            Check back later for new arrivals or explore other featured brands.
+          </p>
+          <Link
+            to="/brands"
+            className="px-6 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl font-semibold text-sm transition-colors"
+          >
+            Explore Other Brands
+          </Link>
+        </div>
       )}
     </div>
   );
-};
-
-export default Brands;
+}

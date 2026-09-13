@@ -1,19 +1,20 @@
-import React, { useEffect, useState } from 'react'
-import style from './categoriesSlider.module.css'
+import React, { useEffect, useState } from "react";
 import Slider from "react-slick";
-import axios from 'axios';
-import { Link } from 'react-router-dom';
+import axios from "axios";
+import { Link } from "react-router-dom";
+import { FaChevronRight } from "react-icons/fa";
 
 export default function CategoriesSlider() {
-
   const [categories, setCategories] = useState([]);
 
   async function getRecentcategories() {
     try {
-      let { data } = await axios.get('https://ecommerce.routemisr.com/api/v1/categories');
+      let { data } = await axios.get(
+        "https://ecommerce.routemisr.com/api/v1/categories"
+      );
       setCategories(data.data);
     } catch (err) {
-      console.log(err);
+      console.error("Error fetching category slider:", err);
     }
   }
 
@@ -21,64 +22,91 @@ export default function CategoriesSlider() {
     getRecentcategories();
   }, []);
 
- var settings = {
+  const settings = {
     dots: false,
     infinite: true,
-    speed: 2500,
-    slidesToShow: 5, 
-    slidesToScroll: 3,
+    speed: 1500,
+    slidesToShow: 6,
+    slidesToScroll: 2,
     arrows: false,
     autoplay: true,
-    autoplaySpeed: 1000,
+    autoplaySpeed: 3000,
+    pauseOnHover: true,
     responsive: [
-        {
-            breakpoint: 1024,
-            settings: {
-                slidesToShow: 5,
-                slidesToScroll: 3,
-            },
+      {
+        breakpoint: 1280,
+        settings: {
+          slidesToShow: 5,
+          slidesToScroll: 2,
         },
-        {
-            breakpoint: 600,
-            settings: {
-                slidesToShow: 3,
-                slidesToScroll: 2,
-            },
+      },
+      {
+        breakpoint: 1024,
+        settings: {
+          slidesToShow: 4,
+          slidesToScroll: 2,
         },
-        {
-            breakpoint: 480,
-            settings: {
-                slidesToShow: 2,
-                slidesToScroll: 1,
-            },
+      },
+      {
+        breakpoint: 640,
+        settings: {
+          slidesToShow: 3,
+          slidesToScroll: 1,
         },
+      },
+      {
+        breakpoint: 440,
+        settings: {
+          slidesToShow: 2,
+          slidesToScroll: 1,
+        },
+      },
     ],
-};
+  };
 
-
-
-    
   return (
-    <>
-      <h2 className="text-2xl lg:text-3xl font-semibold mb-4 text-center lg:text-start my-4">
-        Categories
-      </h2>
-      <Slider {...settings}>
-        {categories?.map((category, index) => (
-          <Link
-            to={`/categoriesitems/${category._id}`}
-            key={index}
-            className="my-2 p-1 text-center cursor-pointer"
-          >
-            <img
-              src={category.image}
-              className="w-full h-[200px] rounded-md"
-              alt={category.name}
-            />
-            <h3 className="my-2">{category.name}</h3>
-          </Link>
+    <div className="my-10">
+      <div className="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+            Top Categories
+          </h2>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+            Explore products across popular departments
+          </p>
+        </div>
+        <Link
+          to="/categories"
+          className="text-xs sm:text-sm font-semibold text-green-600 hover:text-green-700 flex items-center gap-1 group"
+        >
+          <span>View All</span>
+          <FaChevronRight className="text-[10px] group-hover:translate-x-0.5 transition-transform" />
+        </Link>
+      </div>
+
+      <Slider {...settings} className="category-slider -mx-2">
+        {categories?.map((category) => (
+          <div key={category._id} className="px-2 py-2">
+            <Link
+              to={`/categoriesitems/${category._id}`}
+              className="group block bg-white rounded-2xl p-2 sm:p-3 border border-gray-100 shadow-sm hover:shadow-lg hover:border-green-200 transition-all duration-300 text-center"
+            >
+              <div className="w-full h-32 sm:h-40 rounded-xl overflow-hidden bg-gray-50 mb-2.5">
+                <img
+                  src={category.image}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  alt={category.name}
+                  loading="lazy"
+                />
+              </div>
+              <h3 className="text-xs sm:text-sm font-semibold text-gray-800 group-hover:text-green-600 transition-colors line-clamp-1">
+                {category.name}
+              </h3>
+            </Link>
+          </div>
         ))}
       </Slider>
-    </>
+    </div>
   );
 }
+

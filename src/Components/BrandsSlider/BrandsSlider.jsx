@@ -1,19 +1,20 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from "react";
 import Slider from "react-slick";
-import axios from 'axios';
-import { Link } from 'react-router-dom';
+import axios from "axios";
+import { Link } from "react-router-dom";
+import { FaChevronRight } from "react-icons/fa";
 
-export default function brandsSlider() {
-
+export default function BrandsSlider() {
   const [brands, setBrands] = useState([]);
 
   async function getRecentbrands() {
     try {
-      let { data } = await axios.get('https://ecommerce.routemisr.com/api/v1/brands');
+      let { data } = await axios.get(
+        "https://ecommerce.routemisr.com/api/v1/brands"
+      );
       setBrands(data.data);
-      
     } catch (err) {
-      console.log(err);
+      console.error("Error fetching brands slider:", err);
     }
   }
 
@@ -21,61 +22,91 @@ export default function brandsSlider() {
     getRecentbrands();
   }, []);
 
- var settings = {
+  const settings = {
     dots: false,
     infinite: true,
-    speed: 2500,
-    slidesToShow: 6, // Show 4 slides by default
-    slidesToScroll: 3,
+    speed: 1500,
+    slidesToShow: 6,
+    slidesToScroll: 2,
     arrows: false,
     autoplay: true,
-    autoplaySpeed: 1000,
+    autoplaySpeed: 2500,
+    pauseOnHover: true,
     responsive: [
-        {
-            breakpoint: 1024,
-            settings: {
-                slidesToShow: 6,
-                slidesToScroll: 3,
-            },
+      {
+        breakpoint: 1280,
+        settings: {
+          slidesToShow: 5,
+          slidesToScroll: 2,
         },
-        {
-            breakpoint: 600,
-            settings: {
-                slidesToShow: 4,
-                slidesToScroll: 2,
-            },
+      },
+      {
+        breakpoint: 1024,
+        settings: {
+          slidesToShow: 4,
+          slidesToScroll: 2,
         },
-        {
-            breakpoint: 480,
-            settings: {
-                slidesToShow: 2,
-                slidesToScroll: 1,
-            },
+      },
+      {
+        breakpoint: 640,
+        settings: {
+          slidesToShow: 3,
+          slidesToScroll: 1,
         },
+      },
+      {
+        breakpoint: 440,
+        settings: {
+          slidesToShow: 2,
+          slidesToScroll: 1,
+        },
+      },
     ],
-};
+  };
 
-    
   return (
-    <>
-      <h2 className="text-2xl lg:text-3xl font-semibold my-4 text-center lg:text-start">
-        Brands
-      </h2>
-      <Slider {...settings}>
-        {brands?.map((brand, index) => (
-          <Link
-            key={index}
-            className="my-2 border border-gray-300 p-1 text-center cursor-pointer"
-            to={`/brandsItem/${brand._id}`}
-          >
-            <img
-              src={brand.image}
-              className="w-full h-[100px]"
-              alt={brand.name}
-            />
-          </Link>
+    <div className="my-10">
+      <div className="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+            Official Brand Partners
+          </h2>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+            100% genuine products directly from authorized distributors
+          </p>
+        </div>
+        <Link
+          to="/brands"
+          className="text-xs sm:text-sm font-semibold text-green-600 hover:text-green-700 flex items-center gap-1 group"
+        >
+          <span>View All</span>
+          <FaChevronRight className="text-[10px] group-hover:translate-x-0.5 transition-transform" />
+        </Link>
+      </div>
+
+      <Slider {...settings} className="brand-slider -mx-2">
+        {brands?.map((brand) => (
+          <div key={brand._id} className="px-2 py-2">
+            <Link
+              to={`/brandsItem/${brand._id}`}
+              className="group block bg-white rounded-2xl p-4 border border-gray-100 shadow-sm hover:shadow-lg hover:border-green-200 transition-all duration-300 text-center"
+            >
+              <div className="w-full h-20 sm:h-24 flex items-center justify-center p-2 bg-gray-50/50 rounded-xl group-hover:bg-gray-50 transition-colors">
+                <img
+                  src={brand.image}
+                  className="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                  alt={brand.name}
+                  loading="lazy"
+                />
+              </div>
+              <p className="text-xs font-semibold text-gray-700 mt-2 line-clamp-1 group-hover:text-green-600 transition-colors">
+                {brand.name}
+              </p>
+            </Link>
+          </div>
         ))}
       </Slider>
-    </>
+    </div>
   );
 }
+

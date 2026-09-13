@@ -1,22 +1,18 @@
-"use client";
-import React, { useState } from 'react';
-import Nav from './Nav.jsx';
-import MobileNav from './MobileNav.jsx';
-
-
+import React, { useState } from "react";
+import Nav from "./Nav.jsx";
+import MobileNav from "./MobileNav.jsx";
 
 const ResponsiveNav = () => {
-  
   const [showNav, setShowNav] = useState(false);
   const openNavHandler = () => setShowNav(true);
   const closeNavHandler = () => setShowNav(false);
 
   return (
-    <div className='fixed w-full bg-gray-200 px-4 md:px-0 top-0 z-50'>
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm">
       <Nav openNav={openNavHandler} />
       <MobileNav showNav={showNav} closeNav={closeNavHandler} />
-    </div>
-  )
-}
+    </header>
+  );
+};
 
-export default ResponsiveNav;
+export default ResponsiveNav;

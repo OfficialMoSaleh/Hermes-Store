@@ -1,216 +1,229 @@
-import React, {useContext, useEffect, useState} from "react";
-import style from "./Products.module.css";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
-import {Link} from "react-router-dom";
-import {FaStar, FaHeart} from "react-icons/fa";
-import {CartContext} from "../Context/CartContext";
 import Spinner from "../Spinner/Spinner";
-import {BiLoaderCircle} from "react-icons/bi";
+import RecentProducts from "../RecentProducts/RecentProducts";
+import { FaSearch, FaFilter, FaSortAmountDown } from "react-icons/fa";
 
 export default function Products() {
-  let {addToCart, addToWishList, wishListDetails, removeItemFromWishList} =
-    useContext(CartContext);
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
-  const [loadingProducts, setLoadingProducts] = useState([]);
+  const [sortBy, setSortBy] = useState("default");
   const [currentPage, setCurrentPage] = useState(1);
   const productsPerPage = 12;
 
-  async function getProducts() {
+  async function loadData() {
     try {
-      let {data} = await axios.get(
-        "https://ecommerce.routemisr.com/api/v1/products"
-      );
-      setProducts(data.data);
-      setLoading(false);
+      const [prodsRes, catsRes] = await Promise.all([
+        axios.get("https://ecommerce.routemisr.com/api/v1/products"),
+        axios.get("https://ecommerce.routemisr.com/api/v1/categories"),
+      ]);
+      setProducts(prodsRes?.data?.data || []);
+      setCategories(catsRes?.data?.data || []);
     } catch (err) {
-      console.log(err);
+      console.error("Error loading products or categories:", err);
+    } finally {
+      setLoading(false);
     }
   }
 
   useEffect(() => {
-    getProducts();
+    loadData();
   }, []);
 
   // Filter products based on search and category
-  const filteredProducts = products.filter(
-    (product) =>
-      product.title.toLowerCase().includes(searchQuery.toLowerCase()) &&
-      (selectedCategory === "" || product.category.name === selectedCategory)
-  );
+  let filtered = products.filter((product) => {
+    const matchesSearch = product.title
+      ?.toLowerCase()
+      .includes(searchQuery.toLowerCase().trim());
+    const matchesCategory =
+      selectedCategory === "" ||
+      product.category?.name === selectedCategory ||
+      product.category?._id === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  // Sort products
+  if (sortBy === "price-asc") {
+    filtered = [...filtered].sort((a, b) => a.price - b.price);
+  } else if (sortBy === "price-desc") {
+    filtered = [...filtered].sort((a, b) => b.price - a.price);
+  } else if (sortBy === "rating") {
+    filtered = [...filtered].sort(
+      (a, b) => (b.ratingsAverage || 0) - (a.ratingsAverage || 0)
+    );
+  }
 
   // Calculate pagination
-  const totalProducts = filteredProducts.length;
+  const totalProducts = filtered.length;
   const totalPages = Math.ceil(totalProducts / productsPerPage);
   const startIndex = (currentPage - 1) * productsPerPage;
-  const endIndex = startIndex + productsPerPage;
-  const currentProducts = filteredProducts.slice(startIndex, endIndex);
+  const currentProducts = filtered.slice(startIndex, startIndex + productsPerPage);
 
-  const handleAddToCart = async (productId, index) => {
-    const adjustedIndex = startIndex + index;
-    setLoadingProducts((prevLoading) => [...prevLoading, adjustedIndex]);
-    try {
-      await addToCart(productId);
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoadingProducts((prevLoading) =>
-        prevLoading.filter((item) => item !== adjustedIndex)
-      );
-    }
+  const goToPage = (page) => {
+    const newPage = Math.max(1, Math.min(page, totalPages));
+    setCurrentPage(newPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Pagination controls with scroll to top
-  const goToPage = (page) => {
-    const newPage = Math.max(1, Math.min(page, totalPages)); 
-    setCurrentPage(newPage);
-    window.scrollTo({top: 0, behavior: "smooth"}); 
+  const handleSearchChange = (e) => {
+    setSearchQuery(e.target.value);
+    setCurrentPage(1);
+  };
+
+  const handleCategoryChange = (e) => {
+    setSelectedCategory(e.target.value);
+    setCurrentPage(1);
+  };
+
+  const handleSortChange = (e) => {
+    setSortBy(e.target.value);
+    setCurrentPage(1);
   };
 
   return (
-    <>
-      <h1 className="text-2xl lg:text-3xl font-semibold my-4 text-center lg:text-start">
-        All Products
-      </h1>
-      <div className="flex justify-between items-center flex-col gap-4 md:flex-row">
-        {/* Search input */}
-        <div>
+    <div className="container mx-auto my-8 px-4">
+      {/* Header Banner */}
+      <div className="bg-gradient-to-r from-blue-950 via-slate-900 to-emerald-900 rounded-3xl p-6 sm:p-10 text-white mb-8 shadow-sm">
+        <h1 className="text-2xl sm:text-4xl font-bold mb-2">Explore Products</h1>
+        <p className="text-gray-200 text-sm max-w-xl">
+          Browse through our full catalog of high-quality items, tailored categories, and seasonal collections.
+        </p>
+      </div>
+
+      {/* Filter & Search Bar */}
+      <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
+        {/* Search Input */}
+        <div className="w-full md:w-80 lg:w-96 relative">
+          <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
           <input
             type="text"
-            placeholder="Search products..."
+            placeholder="Search products by title..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-[250px] lg:w-[450px] p-2 border rounded-md outline-none"
+            onChange={handleSearchChange}
+            className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl outline-none text-sm focus:border-green-600 focus:ring-2 focus:ring-green-100 transition-all bg-gray-50/50"
           />
         </div>
-        <div>
-          {/* Category filter */}
-          <select
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="w-full px-3 py-1 border rounded-md"
-          >
-            <option value="">All Categories</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Music">Music</option>
-            <option value="Men's Fashion">Men's Fashion</option>
-            <option value="Women's Fashion">Women's Fashion</option>
-            <option value="SuperMarket">SuperMarket</option>
-            <option value="Baby & Toys">Baby & Toys</option>
-            <option value="Home">Home</option>
-            <option value="Books">Books</option>
-            <option value="Beauty & Health">Beauty & Health</option>
-            <option value="Mobiles">Mobiles</option>
-          </select>
+
+        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+          {/* Dynamic Categories Dropdown */}
+          <div className="flex items-center gap-2 flex-1 sm:flex-initial">
+            <FaFilter className="text-gray-400 text-xs shrink-0" />
+            <select
+              value={selectedCategory}
+              onChange={handleCategoryChange}
+              className="w-full sm:w-auto px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:border-green-600 bg-white font-medium text-gray-700"
+            >
+              <option value="">All Categories ({categories.length})</option>
+              {categories.map((cat) => (
+                <option key={cat._id} value={cat.name}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Sort By Dropdown */}
+          <div className="flex items-center gap-2 flex-1 sm:flex-initial">
+            <FaSortAmountDown className="text-gray-400 text-xs shrink-0" />
+            <select
+              value={sortBy}
+              onChange={handleSortChange}
+              className="w-full sm:w-auto px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm outline-none focus:border-green-600 bg-white font-medium text-gray-700"
+            >
+              <option value="default">Default Sorting</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Top Rated</option>
+            </select>
+          </div>
         </div>
       </div>
 
+      {/* Product Results */}
       {loading ? (
-        <Spinner />
+        <div className="min-h-[50vh] flex items-center justify-center">
+          <Spinner />
+        </div>
+      ) : currentProducts.length === 0 ? (
+        <div className="min-h-[40vh] flex flex-col items-center justify-center text-center p-8 bg-white rounded-3xl border border-gray-100 shadow-sm">
+          <h3 className="text-xl font-bold text-gray-800 mb-2">No Products Match Your Criteria</h3>
+          <p className="text-gray-500 text-sm max-w-sm mb-4">
+            Try adjusting your search query or selecting a different category filter.
+          </p>
+          <button
+            onClick={() => {
+              setSearchQuery("");
+              setSelectedCategory("");
+              setSortBy("default");
+              setCurrentPage(1);
+            }}
+            className="px-5 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm"
+          >
+            Clear All Filters
+          </button>
+        </div>
       ) : (
         <>
-          <div className="flex flex-wrap justify-center my-2">
-            {currentProducts.length === 0 ? (
-              <div className="h-[50vh] flex items-center justify-center">
-                <p className="text-gray-600 text-xl lg:text-2xl">
-                  No products in this category.
-                </p>
-              </div>
-            ) : (
-              currentProducts.map((product, index) => {
-                const isInWishlist = wishListDetails?.some(
-                  (wishlistProduct) => wishlistProduct.id === product.id
-                );
-                const toggleFavorite = () => {
-                  if (isInWishlist) {
-                    removeItemFromWishList(product.id);
-                  } else {
-                    addToWishList(product.id);
-                  }
-                };
-
-                const isProductLoading = loadingProducts.includes(
-                  startIndex + index
-                );
-
-                return (
-                  <div
-                    key={product.id}
-                    className="w-full card md:w-1/2 lg:w-1/4 xl:w-1/5 rounded-lg p-2 shadow-md relative"
-                  >
-                    <FaHeart
-                      onClick={toggleFavorite}
-                      className={`text-2xl top-0 right-0 cursor-pointer transition-all ${
-                        isInWishlist ? "text-red-500" : "text-black"
-                      }`}
-                    />
-                    <Link to={`/productdetails/${product.id}`}>
-                      <div className="bg-white p-4 relative">
-                        <img
-                          src={product.imageCover}
-                          alt={product.title}
-                          className="w-full h-[250px] object-contain mb-3"
-                        />
-                        <h2 className="text-main text-sm mb-2">
-                          {product.category.name}
-                        </h2>
-                        <h2 className="font-medium text-lg">
-                          {product.title.split(" ").slice(0, 2).join(" ")}
-                        </h2>
-                        <div className="flex justify-between items-center my-2">
-                          <h3>{product.price} EGP</h3>
-                          <h3 className="flex items-center gap-1">
-                            <FaStar className="text-yellow-500" />
-                            {product.ratingsAverage}
-                          </h3>
-                        </div>
-                      </div>
-                    </Link>
-                    <button
-                      className="flex justify-center items-center bg-green-600 w-full py-1.5 my-2 
-                      mx-auto mb-2 text-white text-lg 
-                      hover:bg-orange-600 transition-all duration-500 rounded"
-                      onClick={() => handleAddToCart(product.id, index)}
-                      disabled={isProductLoading}
-                    >
-                      {isProductLoading ? (
-                        <BiLoaderCircle className="animate-spin text-2xl ml-2" />
-                      ) : (
-                        "Add to Cart"
-                      )}
-                    </button>
-                  </div>
-                );
-              })
+          <div className="flex justify-between items-center mb-4 text-xs sm:text-sm text-gray-500">
+            <span>
+              Showing <strong>{startIndex + 1}</strong>–
+              <strong>{Math.min(startIndex + productsPerPage, totalProducts)}</strong> of{" "}
+              <strong>{totalProducts}</strong> products
+            </span>
+            {selectedCategory && (
+              <span className="bg-green-50 text-green-700 font-semibold px-2.5 py-1 rounded-md border border-green-200">
+                Filtered by: {selectedCategory}
+              </span>
             )}
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 my-6">
+            {currentProducts.map((product) => (
+              <RecentProducts key={product._id || product.id} product={product} />
+            ))}
           </div>
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="flex justify-center items-center gap-4 mt-4">
+            <div className="flex justify-center items-center gap-2 mt-12 mb-6 flex-wrap">
               <button
                 onClick={() => goToPage(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="px-4 py-2 bg-gray-200 rounded-md disabled:opacity-50"
+                className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-colors"
               >
-                Previous
+                &larr; Previous
               </button>
-              <span>
-                Page {currentPage} of {totalPages}
-              </span>
+
+              <div className="flex items-center gap-1.5">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                  <button
+                    key={page}
+                    onClick={() => goToPage(page)}
+                    className={`w-9 h-9 rounded-xl text-sm font-semibold transition-all ${
+                      currentPage === page
+                        ? "bg-green-600 text-white shadow-md scale-105"
+                        : "bg-white text-gray-700 border border-gray-200 hover:bg-gray-50"
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </div>
+
               <button
                 onClick={() => goToPage(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className="px-4 py-2 bg-gray-200 rounded-md disabled:opacity-50"
+                className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-xl text-sm font-medium hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition-colors"
               >
-                Next
+                Next &rarr;
               </button>
             </div>
           )}
         </>
       )}
-    </>
+    </div>
   );
 }

@@ -20,83 +20,74 @@ import CategoriesItems from './Components/CategoriesItems/CategoriesItems.jsx';
 import WishList from './Components/WishList/WishList.jsx';
 import ForgetPassword from './Components/ForgetPassword/ForgetPassword.jsx';
 import ResetPassword from './Components/ResetPassword/ResetPassword.jsx';
+import Profile from './Components/Profile/Profile.jsx';
 
 let routers = createBrowserRouter([
-  
-  {path: '' , element: <Layout/>, children :[
-    {
-      index:true, element:
-    <ProtectedRoute>
-      <Home/>
-    </ProtectedRoute>},
-    {
-      path: 'cart', element:
-    <ProtectedRoute>
-      <Cart />
-    </ProtectedRoute>
-    },
-    {
-      path: 'wishlist', element:
-    <ProtectedRoute>
-      <WishList />
-    </ProtectedRoute>
-    },
+  {
+    path: "",
+    element: <Layout />,
+    children: [
+      // Public Routes (Accessible to everyone)
+      { index: true, element: <Home /> },
+      { path: "products", element: <Products /> },
+      { path: "productdetails/:id", element: <ProductDetails /> },
+      { path: "categories", element: <Categories /> },
+      { path: "categoriesitems/:id", element: <CategoriesItems /> },
+      { path: "brands", element: <Brands /> },
+      { path: "brandsItem/:id", element: <BrandsItem /> },
 
-    {
-      path: 'categories', element:
-    <ProtectedRoute>
-      <Categories/>
-    </ProtectedRoute>},
-    {
-      path: 'brands/', element:
-    <ProtectedRoute>
-      <Brands/>
-        </ProtectedRoute>
-    },
-    {
-      path: 'brandsItem/:id', element:
-    <ProtectedRoute>
-      <BrandsItem/>
-        </ProtectedRoute>
-    },
-    {
-      path: 'products', element:
-    <ProtectedRoute>
-      <Products/>
-        </ProtectedRoute>
-    },
-    {
-      path: 'checkout', element:
-    <ProtectedRoute>
-      <CheckOut/>
-        </ProtectedRoute>
-    },
-    {
-      path: 'allorders', element:
-    <ProtectedRoute>
-      <AllOrders/>
-        </ProtectedRoute>
-    },
-    {
-      path: 'productdetails/:id', element:
-    <ProtectedRoute>
-      <ProductDetails />
-    </ProtectedRoute>},
-    {
-      path: 'categoriesitems/:id', element:
-    <ProtectedRoute>
-      <CategoriesItems />
-        </ProtectedRoute>
-    },
-    
-    {path:'login' , element:<Login/>},
-    {path:'register' , element:<Register/>},
-    {path: 'forgetpassword', element: <ForgetPassword /> },
-    {path: 'resetpassword', element: <ResetPassword />},
-    {path: '*', element: <Notfound /> },
-    
-  ]}
-])
+      // Protected Routes (Require Authentication)
+      {
+        path: "cart",
+        element: (
+          <ProtectedRoute>
+            <Cart />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "wishlist",
+        element: (
+          <ProtectedRoute>
+            <WishList />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "profile",
+        element: (
+          <ProtectedRoute>
+            <Profile />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "checkout",
+        element: (
+          <ProtectedRoute>
+            <CheckOut />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "allorders",
+        element: (
+          <ProtectedRoute>
+            <AllOrders />
+          </ProtectedRoute>
+        ),
+      },
+
+      // Auth & Static Routes
+      { path: "login", element: <Login /> },
+      { path: "register", element: <Register /> },
+      { path: "forgetpassword", element: <ForgetPassword /> },
+      { path: "resetpassword", element: <ResetPassword /> },
+      { path: "*", element: <Notfound /> },
+    ],
+  },
+]);
+
 
 
 
