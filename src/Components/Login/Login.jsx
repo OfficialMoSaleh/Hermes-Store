@@ -9,12 +9,14 @@ import { userContext } from "../Context/UserContext";
 import { MdOutlineAlternateEmail } from "react-icons/md";
 import { RiLockPasswordFill } from "react-icons/ri";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { useTranslation } from "../Context/LanguageContext";
 
 export default function Login() {
   const [inCorrect, setInCorrect] = useState(null);
   const [loading, setloading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const { setUserData } = useContext(userContext);
+  const { t, isRtl } = useTranslation();
   const navigate = useNavigate();
 
   async function handleLogin(values) {
@@ -34,14 +36,19 @@ export default function Login() {
     } catch (error) {
       setloading(false);
       const msg =
-        error?.response?.data?.message || "Invalid email or password. Please try again.";
+        error?.response?.data?.message ||
+        (isRtl ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : "Invalid email or password. Please try again.");
       setInCorrect(msg);
     }
   }
 
   const validationSchema = Yup.object().shape({
-    email: Yup.string().email("Invalid email address").required("Email is required"),
-    password: Yup.string().required("Password is required"),
+    email: Yup.string()
+      .email(isRtl ? "صيغة البريد الإلكتروني غير صحيحة" : "Invalid email address")
+      .required(isRtl ? "البريد الإلكتروني مطلوب" : "Email is required"),
+    password: Yup.string().required(
+      isRtl ? "كلمة المرور مطلوبة" : "Password is required"
+    ),
   });
 
   const formik = useFormik({
@@ -64,38 +71,38 @@ export default function Login() {
 
           <div className="relative z-10">
             <span className="text-white text-2xl font-black tracking-wider uppercase border-b-2 border-green-500 pb-1 inline-block">
-              Hermès Store
+              {t("brandName")} {t("brandStore")}
             </span>
           </div>
 
           <div className="relative z-10 space-y-4">
             <h2 className="text-white font-bold text-4xl leading-tight">
-              Welcome Back!
+              {t("welcomeBack")}
             </h2>
             <p className="text-gray-200 text-base leading-relaxed">
-              Discover the latest collections, access your wishlist, and track your orders seamlessly.
+              {t("welcomeBackSub")}
             </p>
           </div>
 
           <div className="relative z-10 flex items-center gap-3 text-sm text-gray-300">
-            <span>Don't have an account yet?</span>
+            <span>{t("noAccountYet")}</span>
             <Link
               to="/register"
               className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl transition-colors duration-200 shadow-sm"
             >
-              Sign Up
+              {t("register")}
             </Link>
           </div>
         </div>
 
         {/* Right Form Card */}
         <div className="w-full lg:w-1/2 p-8 sm:p-12 flex flex-col justify-center">
-          <div className="mb-8 text-center lg:text-left">
+          <div className="mb-8 text-center lg:text-left rtl:lg:text-right">
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
-              Sign In to Your Account
+              {t("signInTitle")}
             </h1>
             <p className="text-gray-500 text-sm">
-              Enter your credentials to access your Hermès profile
+              {t("signInSub")}
             </p>
           </div>
 
@@ -112,10 +119,10 @@ export default function Login() {
                 htmlFor="email"
                 className="block text-sm font-semibold text-gray-700 mb-1"
               >
-                Email Address
+                {t("emailLabel")}
               </label>
               <div className="flex items-center border border-gray-300 rounded-xl px-3.5 py-3 focus-within:border-green-600 focus-within:ring-2 focus-within:ring-green-100 transition-all bg-gray-50/50">
-                <MdOutlineAlternateEmail className="text-gray-400 text-lg mr-2.5 shrink-0" />
+                <MdOutlineAlternateEmail className="text-gray-400 text-lg ltr:mr-2.5 rtl:ml-2.5 shrink-0" />
                 <input
                   id="email"
                   className="w-full outline-none text-gray-800 text-sm bg-transparent"
@@ -141,18 +148,18 @@ export default function Login() {
                   htmlFor="password"
                   className="block text-sm font-semibold text-gray-700"
                 >
-                  Password
+                  {t("passwordLabel")}
                 </label>
                 <Link
                   to="/forgetpassword"
                   className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors"
                 >
-                  Forgot Password?
+                  {t("forgotPassword")}
                 </Link>
               </div>
 
               <div className="flex items-center border border-gray-300 rounded-xl px-3.5 py-3 focus-within:border-green-600 focus-within:ring-2 focus-within:ring-green-100 transition-all bg-gray-50/50">
-                <RiLockPasswordFill className="text-gray-400 text-lg mr-2.5 shrink-0" />
+                <RiLockPasswordFill className="text-gray-400 text-lg ltr:mr-2.5 rtl:ml-2.5 shrink-0" />
                 <input
                   className="w-full outline-none text-gray-800 text-sm bg-transparent"
                   type={showPassword ? "text" : "password"}
@@ -166,7 +173,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="text-gray-400 hover:text-gray-600 focus:outline-none ml-2"
+                  className="text-gray-400 hover:text-gray-600 focus:outline-none ltr:ml-2 rtl:mr-2"
                 >
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
                 </button>
@@ -187,21 +194,21 @@ export default function Login() {
               {loading ? (
                 <>
                   <BiLoaderCircle className="animate-spin text-2xl" />
-                  <span>Signing in...</span>
+                  <span>{t("signingIn")}</span>
                 </>
               ) : (
-                "Sign In"
+                t("signIn")
               )}
             </button>
 
             <div className="text-center pt-2 lg:hidden">
               <p className="text-sm text-gray-600">
-                Don't have an account?{" "}
+                {t("noAccountYet")}{" "}
                 <Link
                   to="/register"
                   className="font-semibold text-green-600 hover:underline"
                 >
-                  Sign Up
+                  {t("register")}
                 </Link>
               </p>
             </div>

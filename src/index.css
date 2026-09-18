@@ -9,17 +9,28 @@
  --main-color: #0aad0a;
  --light-color: #f0f3f2;
  --shadow: rgba(145, 158, 171, .2) 0px 2px 4px -1px, rgba(145, 158, 171, .14) 0px 4px 5px 0px, rgba(145, 158, 171, .12) 0px 1px 10px 0px;
- --font-family: 'Encode Sans Expanded', sans-serif;
  --rating-color: #ffc908;
 }
 
 body {
-   font-family: "Cairo", sans-serif !important; 
+  font-family: "Alexandria", "Cairo", system-ui, -apple-system, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  background-color: #fcfdfd;
 }
 
+body.rtl {
+  font-family: "Alexandria", "Cairo", sans-serif !important;
+  letter-spacing: 0 !important;
+}
+
+body.ltr {
+  font-family: "Cairo", "Outfit", system-ui, sans-serif !important;
+}
 
 .active {
- @apply font-bold text-red-500
+ @apply font-bold text-green-600
 }
 
 .label{
@@ -84,5 +95,40 @@ body {
 }
 
 .bg-main-light {
- background-color: var(--light-color) !important;
+  background-color: var(--light-color) !important;
+}
+
+/* Main Hero Slider Custom Dots */
+.main-hero-slider .slick-dots {
+  bottom: 16px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  z-index: 20;
+}
+
+.main-hero-slider .slick-dots li {
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+}
+
+.main-hero-slider .slick-dots li button {
+  width: 10px !important;
+  height: 10px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.45) !important;
+  transition: all 0.3s ease !important;
+}
+
+.main-hero-slider .slick-dots li button:before {
+  display: none !important;
+}
+
+.main-hero-slider .slick-dots li.slick-active button {
+  width: 28px !important;
+  background: #22c55e !important;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.6) !important;
 }

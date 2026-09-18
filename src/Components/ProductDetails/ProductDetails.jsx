@@ -12,6 +12,7 @@ import {
 import Spinner from "../Spinner/Spinner";
 import { CartContext } from "../Context/CartContext";
 import { userContext } from "../Context/UserContext";
+import { useTranslation } from "../Context/LanguageContext";
 import { BiLoaderCircle } from "react-icons/bi";
 import RecentProducts from "../RecentProducts/RecentProducts";
 import swal from "sweetalert";
@@ -19,6 +20,7 @@ import swal from "sweetalert";
 export default function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { t, isRtl } = useTranslation();
 
   const [productDetails, setProductDetails] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
@@ -80,10 +82,10 @@ export default function ProductDetails() {
   const toggleFavorite = async () => {
     if (!userData) {
       swal({
-        title: "Sign In Required",
-        text: "Please sign in first to save this product to your wishlist.",
+        title: t("signInRequired"),
+        text: t("signInPromptWish"),
         icon: "info",
-        buttons: ["Continue Browsing", "Sign In"],
+        buttons: [t("continueBrowsing"), t("signIn")],
       }).then((willLogin) => {
         if (willLogin) {
           navigate("/login");
@@ -106,10 +108,10 @@ export default function ProductDetails() {
   const handleAddToCart = async () => {
     if (!userData) {
       swal({
-        title: "Sign In Required",
-        text: "Please sign in first to add products to your shopping cart.",
+        title: t("signInRequired"),
+        text: t("signInPromptCart"),
         icon: "info",
-        buttons: ["Continue Browsing", "Sign In"],
+        buttons: [t("continueBrowsing"), t("signIn")],
       }).then((willLogin) => {
         if (willLogin) {
           navigate("/login");
@@ -136,12 +138,12 @@ export default function ProductDetails() {
   if (!productDetails) {
     return (
       <div className="container mx-auto my-16 text-center">
-        <h2 className="text-2xl font-bold text-gray-800">Product Not Found</h2>
+        <h2 className="text-2xl font-bold text-gray-800">{t("productNotFound")}</h2>
         <Link
           to="/products"
           className="mt-4 inline-block px-6 py-2.5 rounded-xl bg-green-600 text-white font-semibold"
         >
-          Browse All Products
+          {t("browseCatalog")}
         </Link>
       </div>
     );
@@ -159,11 +161,11 @@ export default function ProductDetails() {
       {/* Breadcrumbs */}
       <nav className="text-xs sm:text-sm text-gray-500 mb-6 flex items-center gap-2 flex-wrap">
         <Link to="/" className="hover:text-green-600 transition-colors">
-          Home
+          {t("navHome")}
         </Link>
         <span>/</span>
         <Link to="/products" className="hover:text-green-600 transition-colors">
-          Products
+          {t("navProducts")}
         </Link>
         <span>/</span>
         <span className="text-gray-800 font-medium truncate max-w-xs">
@@ -205,8 +207,8 @@ export default function ProductDetails() {
               alt={productDetails.title}
               className="max-h-[400px] w-auto object-contain transition-all duration-300 drop-shadow-md"
             />
-            <span className="absolute top-4 left-4 bg-orange-600 text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
-              In Stock
+            <span className="absolute top-4 rtl:right-4 ltr:left-4 bg-orange-600 text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
+              {t("inStock")}
             </span>
           </div>
         </div>
@@ -217,7 +219,7 @@ export default function ProductDetails() {
             {/* Category & Brand Tag */}
             <div className="flex items-center justify-between gap-4 mb-2">
               <span className="text-xs font-bold uppercase tracking-wider text-green-700 bg-green-50 px-3 py-1 rounded-lg border border-green-200">
-                {productDetails.category?.name || "General"}
+                {productDetails.category?.name || t("brandName")}
               </span>
 
               {/* Wishlist Button */}
@@ -225,7 +227,7 @@ export default function ProductDetails() {
                 onClick={toggleFavorite}
                 disabled={isTogglingWishlist}
                 className="w-10 h-10 rounded-full border border-gray-200 hover:border-red-300 flex items-center justify-center bg-white shadow-sm hover:scale-105 transition-all"
-                title={isFav ? "Remove from wishlist" : "Add to wishlist"}
+                title={isFav ? t("removeFromWishlist") : t("saveToWishlist")}
               >
                 {isTogglingWishlist ? (
                   <BiLoaderCircle className="animate-spin text-gray-500" />
@@ -245,7 +247,7 @@ export default function ProductDetails() {
             </h1>
 
             {/* Ratings & Brand */}
-            <div className="flex items-center gap-4 text-sm pb-4 border-b border-gray-100">
+            <div className="flex items-center gap-4 text-sm pb-4 border-b border-gray-100 flex-wrap">
               <div className="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
                 <FaStar className="text-amber-500 text-sm" />
                 <span className="font-bold text-gray-800">
@@ -253,11 +255,11 @@ export default function ProductDetails() {
                 </span>
               </div>
               <span className="text-gray-500 text-xs sm:text-sm">
-                ({productDetails.ratingsQuantity || 50}+ Customer Ratings)
+                ({productDetails.ratingsQuantity || 50}+ {t("customerRatings")})
               </span>
               {productDetails.brand?.name && (
-                <span className="text-gray-500 text-xs sm:text-sm ml-auto">
-                  Brand: <strong className="text-gray-800">{productDetails.brand.name}</strong>
+                <span className="text-gray-500 text-xs sm:text-sm rtl:mr-auto ltr:ml-auto">
+                  {t("brandLabel")}: <strong className="text-gray-800">{productDetails.brand.name}</strong>
                 </span>
               )}
             </div>
@@ -268,15 +270,15 @@ export default function ProductDetails() {
                 <span className="text-3xl sm:text-4xl font-extrabold text-gray-900">
                   {productDetails.price}
                 </span>
-                <span className="text-lg font-bold text-green-700">EGP</span>
+                <span className="text-lg font-bold text-green-700">{t("egp")}</span>
               </div>
-              <p className="text-xs text-gray-500 mt-1">Price includes all taxes & VAT</p>
+              <p className="text-xs text-gray-500 mt-1">{t("vatIncluded")}</p>
             </div>
 
             {/* Description */}
             <div className="space-y-2">
               <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider">
-                About this item:
+                {t("aboutItem")}
               </h3>
               <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-line">
                 {productDetails.description}
@@ -294,12 +296,12 @@ export default function ProductDetails() {
               {addingToCart ? (
                 <>
                   <BiLoaderCircle className="animate-spin text-2xl" />
-                  <span>Adding to Cart...</span>
+                  <span>{t("addingToCart")}</span>
                 </>
               ) : (
                 <>
                   <FaShoppingBag className="text-lg" />
-                  <span>Add to Shopping Cart</span>
+                  <span>{t("addCartAction")}</span>
                 </>
               )}
             </button>
@@ -308,15 +310,15 @@ export default function ProductDetails() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 text-xs text-gray-600">
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-gray-50 border border-gray-100">
                 <FaTruck className="text-green-600 text-base shrink-0" />
-                <span>Fast Nationwide Delivery</span>
+                <span>{t("fastDelivery")}</span>
               </div>
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-gray-50 border border-gray-100">
-                <FaUndo className="text-blue-600 text-base shrink-0" />
-                <span>14-Day Free Returns</span>
+                <FaUndo className="text-blue-600 text-base shrink-0 rtl:rotate-180" />
+                <span>{t("freeReturns")}</span>
               </div>
               <div className="flex items-center gap-2.5 p-3 rounded-xl bg-gray-50 border border-gray-100">
                 <FaShieldAlt className="text-amber-600 text-base shrink-0" />
-                <span>100% Genuine Quality</span>
+                <span>{t("genuineQuality")}</span>
               </div>
             </div>
           </div>
@@ -329,10 +331,10 @@ export default function ProductDetails() {
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-2xl font-bold text-gray-900">
-                Similar Products in {productDetails.category?.name}
+                {t("similarProducts")} {productDetails.category?.name}
               </h2>
               <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
-                Customers who viewed this item also explored
+                {t("similarProductsSub")}
               </p>
             </div>
           </div>

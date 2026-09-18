@@ -3,10 +3,12 @@ import axios from "axios";
 import Spinner from "../Spinner/Spinner";
 import { Link } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa";
+import { useTranslation } from "../Context/LanguageContext";
 
 const Categories = () => {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { t, isRtl } = useTranslation();
 
   async function getCategories() {
     try {
@@ -30,10 +32,10 @@ const Categories = () => {
       {/* Header */}
       <div className="mb-8 border-b border-gray-100 pb-4 text-center sm:text-start">
         <h1 className="text-2xl lg:text-3xl font-bold text-gray-900">
-          Shop by Category
+          {t("shopByCategory")}
         </h1>
         <p className="text-gray-500 text-sm mt-1">
-          Browse our extensive catalog across all popular departments
+          {t("shopByCategorySub")}
         </p>
       </div>
 
@@ -60,7 +62,7 @@ const Categories = () => {
                 <p className="font-semibold text-gray-800 group-hover:text-green-600 transition-colors text-sm sm:text-base line-clamp-1">
                   {category.name}
                 </p>
-                <FaArrowRight className="text-xs text-gray-400 group-hover:text-green-600 group-hover:translate-x-1 transition-all shrink-0" />
+                <FaArrowRight className="text-xs text-gray-400 group-hover:text-green-600 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1 transition-all shrink-0" />
               </div>
             </Link>
           ))}

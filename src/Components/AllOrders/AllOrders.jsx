@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { BiLoaderCircle } from "react-icons/bi";
 import { FaBoxOpen, FaCheckCircle, FaClock, FaCreditCard, FaMoneyBillWave, FaShippingFast } from "react-icons/fa";
 import delvery from "../../assets/images/delev.jpg";
+import { useTranslation } from "../Context/LanguageContext";
 
 function getUserIdFromToken() {
   try {
@@ -32,6 +33,7 @@ export default function AllOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all"); // 'all' | 'paid' | 'unpaid'
+  const { t, isRtl } = useTranslation();
 
   const { getUserOrders, clearCartState } = useContext(CartContext);
 
@@ -72,15 +74,15 @@ export default function AllOrders() {
     <div className="container mx-auto my-10 px-4 min-h-[70vh]">
       <div className="text-center mb-8">
         <h1 className="text-2xl md:text-3xl font-bold text-gray-800 mb-2">
-          Your Orders
+          {t("ordersTitle")}
         </h1>
         <p className="text-sm text-gray-500">
-          Track and review all your previous purchases and payment statuses
+          {t("ordersSub")}
         </p>
 
         {/* Filter Tabs */}
         {orders.length > 0 && (
-          <div className="flex justify-center items-center gap-2 mt-6">
+          <div className="flex justify-center items-center gap-2 mt-6 flex-wrap">
             <button
               onClick={() => setFilter("all")}
               className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
@@ -89,7 +91,7 @@ export default function AllOrders() {
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
-              All Orders ({orders.length})
+              {t("allOrdersTab")} ({orders.length})
             </button>
             <button
               onClick={() => setFilter("paid")}
@@ -99,7 +101,7 @@ export default function AllOrders() {
                   : "bg-green-50 text-green-700 hover:bg-green-100 border border-green-200"
               }`}
             >
-              Paid Orders ({paidCount})
+              {t("paidOrdersTab")} ({paidCount})
             </button>
             <button
               onClick={() => setFilter("unpaid")}
@@ -109,7 +111,7 @@ export default function AllOrders() {
                   : "bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200"
               }`}
             >
-              Pending / Cash ({unpaidCount})
+              {t("pendingOrdersTab")} ({unpaidCount})
             </button>
           </div>
         )}
@@ -123,14 +125,14 @@ export default function AllOrders() {
         <div className="space-y-6 max-w-4xl mx-auto">
           {filteredOrders.map((order) => {
             const orderDate = order?.createdAt
-              ? new Date(order.createdAt).toLocaleDateString("en-US", {
+              ? new Date(order.createdAt).toLocaleDateString(isRtl ? "ar-EG" : "en-US", {
                   year: "numeric",
                   month: "short",
                   day: "numeric",
                   hour: "2-digit",
                   minute: "2-digit",
                 })
-              : "Recent";
+              : t("recent");
 
             return (
               <div
@@ -142,10 +144,10 @@ export default function AllOrders() {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                        Order #
+                        {t("orderNum")}
                       </span>
-                      <span className="text-sm font-bold text-gray-800">
-                        {order.id || order._id?.slice(-8)}
+                      <span className="text-sm font-bold text-gray-800" dir="ltr">
+                        #{order.id || order._id?.slice(-8)}
                       </span>
                     </div>
                     <p className="text-xs text-gray-500 mt-0.5">{orderDate}</p>
@@ -162,11 +164,11 @@ export default function AllOrders() {
                     >
                       {order.paymentMethodType === "card" ? (
                         <>
-                          <FaCreditCard className="text-xs" /> Online Card
+                          <FaCreditCard className="text-xs" /> {t("onlineCard")}
                         </>
                       ) : (
                         <>
-                          <FaMoneyBillWave className="text-xs" /> Cash On Delivery
+                          <FaMoneyBillWave className="text-xs" /> {t("cashOnDelivery")}
                         </>
                       )}
                     </span>
@@ -181,11 +183,11 @@ export default function AllOrders() {
                     >
                       {order.isPaid ? (
                         <>
-                          <FaCheckCircle className="text-xs" /> Paid
+                          <FaCheckCircle className="text-xs" /> {t("orderPaidBadge")}
                         </>
                       ) : (
                         <>
-                          <FaClock className="text-xs" /> Payment Pending
+                          <FaClock className="text-xs" /> {t("orderPendingBadge")}
                         </>
                       )}
                     </span>
@@ -199,7 +201,7 @@ export default function AllOrders() {
                       }`}
                     >
                       <FaShippingFast className="text-xs" />
-                      {order.isDelivered ? "Delivered" : "In Transit"}
+                      {order.isDelivered ? t("delivered") : t("inTransit")}
                     </span>
                   </div>
                 </div>
@@ -227,13 +229,15 @@ export default function AllOrders() {
                               {product?.title}
                             </Link>
                             <p className="text-xs text-gray-500 mt-1">
-                              Qty: <span className="font-semibold">{item?.count}</span> &times; {item?.price} EGP
+                              {t("qty")}{" "}
+                              <span className="font-semibold text-gray-700">{item?.count}</span> &times;{" "}
+                              {item?.price} {t("egp")}
                             </p>
                           </div>
                         </div>
 
                         <p className="text-sm font-bold text-gray-900 shrink-0">
-                          {item?.count * item?.price} EGP
+                          {item?.count * item?.price} {t("egp")}
                         </p>
                       </div>
                     );
@@ -243,13 +247,14 @@ export default function AllOrders() {
                 {/* Order Footer */}
                 <div className="bg-gray-50 px-6 py-3 border-t border-gray-100 flex flex-wrap items-center justify-between text-sm">
                   <div className="text-xs text-gray-600">
-                    <span className="font-medium">Deliver to: </span>
-                    {order?.shippingAddress?.city || "Customer"} -{" "}
-                    {order?.shippingAddress?.details || "Default Address"} (
-                    {order?.shippingAddress?.phone || "No Phone"})
+                    <span className="font-medium">{t("deliverTo")} </span>
+                    {order?.shippingAddress?.city || t("customer")} -{" "}
+                    {order?.shippingAddress?.details || t("defaultAddress")} (
+                    {order?.shippingAddress?.phone || t("noPhone")})
                   </div>
                   <div className="text-sm font-bold text-gray-900 mt-1 sm:mt-0">
-                    Total: <span className="text-green-700 text-base">{order.totalOrderPrice} EGP</span>
+                    {t("totalPrice")}{" "}
+                    <span className="text-green-700 text-base">{order.totalOrderPrice} {t("egp")}</span>
                   </div>
                 </div>
               </div>
@@ -264,16 +269,16 @@ export default function AllOrders() {
             alt="delivery illustration"
           />
           <h2 className="text-xl font-bold text-gray-800 mb-2">
-            No Previous Orders Found
+            {t("noOrdersTitle")}
           </h2>
           <p className="text-gray-500 text-sm max-w-md mb-6">
-            When you complete an order, you will be able to review all details, delivery updates, and receipts right here.
+            {t("noOrdersSub")}
           </p>
           <Link
             to="/products"
-            className="px-6 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors duration-200"
+            className="px-6 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors duration-200 text-sm shadow-sm"
           >
-            Start Shopping Now
+            {t("startShopping")}
           </Link>
         </div>
       )}

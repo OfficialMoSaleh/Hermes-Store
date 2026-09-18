@@ -6,6 +6,7 @@ import { CartContext } from "../Context/CartContext";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import * as Yup from "yup";
+import { useTranslation } from "../Context/LanguageContext";
 import {
   FaMapMarkerAlt,
   FaCity,
@@ -19,6 +20,7 @@ import delvery from "../../assets/images/delev.jpg";
 export default function CheckOut() {
   const [loadingCash, setLoadingCash] = useState(false);
   const [loadingVisa, setLoadingVisa] = useState(false);
+  const { t, isRtl } = useTranslation();
 
   // Success Modal & 5-second countdown state
   const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -64,18 +66,20 @@ export default function CheckOut() {
 
   const validation = Yup.object({
     details: Yup.string()
-      .required("Street address and building details are required")
-      .min(3, "Minimum 3 characters")
-      .max(150, "Maximum 150 characters"),
+      .required(isRtl ? "تفاصيل العنوان والشارع مطلوبة" : "Street address and building details are required")
+      .min(3, isRtl ? "الحد الأدنى 3 أحرف" : "Minimum 3 characters")
+      .max(150, isRtl ? "الحد الأقصى 150 حرف" : "Maximum 150 characters"),
     city: Yup.string()
-      .required("City is required")
-      .min(2, "Minimum 2 characters")
-      .max(40, "Maximum 40 characters"),
+      .required(isRtl ? "المدينة أو المحافظة مطلوبة" : "City is required")
+      .min(2, isRtl ? "الحد الأدنى حرفين" : "Minimum 2 characters")
+      .max(40, isRtl ? "الحد الأقصى 40 حرف" : "Maximum 40 characters"),
     phone: Yup.string()
-      .required("Phone number is required")
+      .required(isRtl ? "رقم الهاتف مطلوب للتواصل" : "Phone number is required")
       .matches(
         /^01[0125][0-9]{8}$/,
-        "Please enter a valid Egyptian mobile number (e.g. 01012345678)"
+        isRtl
+          ? "يرجى إدخال رقم محمول مصري صحيح (مثال: 01012345678)"
+          : "Please enter a valid Egyptian mobile number (e.g. 01012345678)"
       ),
   });
 
@@ -94,12 +98,12 @@ export default function CheckOut() {
     formik.setTouched({ details: true, city: true, phone: true });
 
     if (Object.keys(errors).length > 0) {
-      toast.error("Please provide valid shipping details before proceeding.");
+      toast.error(isRtl ? "يرجى كتابة بيانات الشحن كاملة بشكل صحيح" : "Please provide valid shipping details before proceeding.");
       return;
     }
 
     if (!cartItems?.products?.length && !cartId) {
-      toast.error("Your cart is empty. Please add products first.");
+      toast.error(isRtl ? "سلة التسوق فارغة حالياً" : "Your cart is empty. Please add products first.");
       navigate("/products");
       return;
     }
@@ -109,11 +113,11 @@ export default function CheckOut() {
       try {
         const res = await cashPayment(cartId, formik.values);
         if (res?.status === "success") {
-          toast.success("Order placed successfully! Cash on delivery.");
+          toast.success(isRtl ? "تم تأكيد طلبك بنجاح! الدفع عند الاستلام." : "Order placed successfully! Cash on delivery.");
           setCountdown(5);
           setModalData({
-            title: "Order Confirmed Successfully!",
-            text: "Your order is confirmed and our delivery team is on the way! Thank you for shopping with Hermès Store.",
+            title: t("orderSuccessTitle"),
+            text: t("orderSuccessSub"),
             redirectUrl: "/allorders",
             isExternal: false,
           });
@@ -129,11 +133,11 @@ export default function CheckOut() {
       try {
         const res = await onlinePayment(cartId, formik.values);
         if (res?.status === "success" && res?.session?.url) {
-          toast.success("Payment session created!");
+          toast.success(isRtl ? "تم إنشاء جلسة الدفع بنجاح!" : "Payment session created!");
           setCountdown(5);
           setModalData({
-            title: "Payment Session Ready!",
-            text: "Connecting to secure Stripe payment gateway. Please complete your transaction to finalize your order.",
+            title: t("paymentSessionReady"),
+            text: t("paymentSessionSub"),
             redirectUrl: res.session.url,
             isExternal: true,
           });
@@ -155,24 +159,24 @@ export default function CheckOut() {
   return (
     <div className="container mx-auto my-10 px-4">
       <h1 className="text-2xl md:text-3xl font-bold text-gray-800 text-center mb-8">
-        Checkout & Payment
+        {t("checkoutTitle")}
       </h1>
 
       <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
         {/* Shipping Form */}
         <div className="md:col-span-2 bg-white rounded-xl shadow-md p-6 border border-gray-100">
           <h2 className="text-lg font-semibold text-gray-800 mb-6 pb-2 border-b">
-            Delivery Address Details
+            {t("deliveryDetails")}
           </h2>
 
           <form onSubmit={(e) => e.preventDefault()} className="space-y-5">
             {/* Address Details */}
             <div>
               <label htmlFor="details" className="block text-sm font-medium text-gray-700 mb-1">
-                Detailed Address / Street
+                {t("streetAddress")}
               </label>
               <div className="flex items-center border border-gray-300 rounded-xl px-3 py-2.5 focus-within:border-green-600 transition-colors">
-                <FaMapMarkerAlt className="text-gray-400 text-lg mr-2 shrink-0" />
+                <FaMapMarkerAlt className="text-gray-400 text-lg rtl:ml-2 ltr:mr-2 shrink-0" />
                 <input
                   id="details"
                   className="w-full outline-none text-gray-800 text-sm bg-transparent"
@@ -181,7 +185,7 @@ export default function CheckOut() {
                   onBlur={formik.handleBlur}
                   value={formik.values.details}
                   onChange={formik.handleChange}
-                  placeholder="e.g. 14 El-Tahrir St, Apartment 5"
+                  placeholder={isRtl ? "مثال: 14 شارع التحرير، عمارة 3، شقة 5" : "e.g. 14 El-Tahrir St, Apartment 5"}
                 />
               </div>
               {formik.errors.details && formik.touched.details && (
@@ -192,10 +196,10 @@ export default function CheckOut() {
             {/* City */}
             <div>
               <label htmlFor="city" className="block text-sm font-medium text-gray-700 mb-1">
-                City / Governorate
+                {t("cityGov")}
               </label>
               <div className="flex items-center border border-gray-300 rounded-xl px-3 py-2.5 focus-within:border-green-600 transition-colors">
-                <FaCity className="text-gray-400 text-lg mr-2 shrink-0" />
+                <FaCity className="text-gray-400 text-lg rtl:ml-2 ltr:mr-2 shrink-0" />
                 <input
                   className="w-full outline-none text-gray-800 text-sm bg-transparent"
                   type="text"
@@ -204,7 +208,7 @@ export default function CheckOut() {
                   onBlur={formik.handleBlur}
                   value={formik.values.city}
                   onChange={formik.handleChange}
-                  placeholder="e.g. Cairo, Alexandria, Giza"
+                  placeholder={isRtl ? "مثال: القاهرة، الإسكندرية، الجيزة" : "e.g. Cairo, Alexandria, Giza"}
                 />
               </div>
               {formik.errors.city && formik.touched.city && (
@@ -215,10 +219,10 @@ export default function CheckOut() {
             {/* Phone */}
             <div>
               <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
-                Contact Mobile Number
+                {t("contactPhone")}
               </label>
               <div className="flex items-center border border-gray-300 rounded-xl px-3 py-2.5 focus-within:border-green-600 transition-colors">
-                <FaPhoneAlt className="text-gray-400 text-base mr-2 shrink-0" />
+                <FaPhoneAlt className="text-gray-400 text-base rtl:ml-2 ltr:mr-2 shrink-0" />
                 <input
                   className="w-full outline-none text-gray-800 text-sm bg-transparent"
                   type="tel"
@@ -228,6 +232,7 @@ export default function CheckOut() {
                   value={formik.values.phone}
                   onChange={formik.handleChange}
                   placeholder="01XXXXXXXXX"
+                  dir="ltr"
                 />
               </div>
               {formik.errors.phone && formik.touched.phone && (
@@ -238,7 +243,7 @@ export default function CheckOut() {
             {/* Payment Options */}
             <div className="pt-4 border-t">
               <p className="text-sm font-semibold text-gray-800 mb-3">
-                Select Payment Method:
+                {t("paymentMethod")}
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 {/* Cash on Delivery Button */}
@@ -253,7 +258,7 @@ export default function CheckOut() {
                   ) : (
                     <>
                       <FaMoneyBillWave className="text-lg" />
-                      <span>Pay Cash on Delivery</span>
+                      <span>{t("payCash")}</span>
                     </>
                   )}
                 </button>
@@ -270,7 +275,7 @@ export default function CheckOut() {
                   ) : (
                     <>
                       <FaCreditCard className="text-lg" />
-                      <span>Pay with Card (Visa/Mastercard)</span>
+                      <span>{t("payCard")}</span>
                     </>
                   )}
                 </button>
@@ -282,33 +287,33 @@ export default function CheckOut() {
         {/* Order Summary Card */}
         <div className="md:col-span-1 bg-white rounded-xl shadow-md p-6 border border-gray-100">
           <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">
-            Order Review
+            {t("orderReview")}
           </h2>
 
           <div className="space-y-3 text-sm">
             <div className="flex justify-between text-gray-600">
-              <span>Items in Cart</span>
+              <span>{t("itemsInCart")}</span>
               <span className="font-semibold text-gray-800">
                 {cartItems?.products?.length || 0}
               </span>
             </div>
 
             <div className="flex justify-between text-gray-600">
-              <span>Subtotal</span>
-              <span className="font-semibold text-gray-800">{subtotal} EGP</span>
+              <span>{t("subtotal")}</span>
+              <span className="font-semibold text-gray-800">{subtotal} {t("egp")}</span>
             </div>
 
             <div className="flex justify-between text-gray-600">
-              <span>Shipping Cost</span>
-              <span className="font-semibold text-gray-800">{shippingFee} EGP</span>
+              <span>{t("shippingCost")}</span>
+              <span className="font-semibold text-gray-800">{shippingFee} {t("egp")}</span>
             </div>
 
             <div className="border-t pt-3 flex justify-between items-center text-base">
               <div>
-                <p className="font-bold text-gray-900">Total Due</p>
-                <p className="text-xs text-gray-500">VAT Included</p>
+                <p className="font-bold text-gray-900">{t("totalDue")}</p>
+                <p className="text-xs text-gray-500">{t("vatIncluded")}</p>
               </div>
-              <p className="text-lg font-bold text-green-700">{total} EGP</p>
+              <p className="text-lg font-bold text-green-700">{total} {t("egp")}</p>
             </div>
           </div>
 
@@ -317,7 +322,7 @@ export default function CheckOut() {
               to="/cart"
               className="text-xs font-medium text-blue-600 hover:underline block text-center"
             >
-              &larr; Return to Cart to modify items
+              {t("returnToCart")}
             </Link>
           </div>
         </div>
@@ -334,9 +339,9 @@ export default function CheckOut() {
                 alt="Delivery in progress"
                 className="max-h-full max-w-full object-contain drop-shadow-md"
               />
-              <div className="absolute top-3 right-3 bg-green-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1.5">
+              <div className="absolute top-3 rtl:left-3 ltr:right-3 bg-green-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm flex items-center gap-1.5">
                 <FaCheckCircle className="text-xs" />
-                <span>Confirmed</span>
+                <span>{isRtl ? "مؤكد" : "Confirmed"}</span>
               </div>
             </div>
 
@@ -353,10 +358,10 @@ export default function CheckOut() {
               <div className="flex items-center justify-between text-xs font-bold text-gray-700 mb-2">
                 <span>
                   {modalData.isExternal
-                    ? "Redirecting to payment gateway in..."
-                    : "Redirecting to your orders in..."}
+                    ? t("redirectingPayment")
+                    : t("redirectingOrders")}
                 </span>
-                <span className="text-green-600 font-extrabold text-sm">
+                <span className="text-green-600 font-extrabold text-sm" dir="ltr">
                   {countdown}s
                 </span>
               </div>
@@ -380,9 +385,9 @@ export default function CheckOut() {
               className="w-full py-3 px-6 rounded-xl bg-green-600 hover:bg-green-700 active:scale-98 text-white font-bold text-sm transition-all duration-200 shadow-md shadow-green-200 flex items-center justify-center gap-2"
             >
               <span>
-                {modalData.isExternal ? "Proceed to Payment Now" : "View My Orders Now"}
+                {modalData.isExternal ? t("proceedPaymentNow") : t("viewOrdersNow")}
               </span>
-              <span>&rarr;</span>
+              <span className="rtl:rotate-180">&rarr;</span>
             </button>
           </div>
         </div>

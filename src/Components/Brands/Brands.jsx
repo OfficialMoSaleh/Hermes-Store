@@ -3,10 +3,12 @@ import axios from "axios";
 import Spinner from "../Spinner/Spinner";
 import { Link } from "react-router-dom";
 import { FaArrowRight } from "react-icons/fa";
+import { useTranslation } from "../Context/LanguageContext";
 
 const Brands = () => {
   const [brands, setBrands] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { t } = useTranslation();
 
   async function getBrands() {
     try {
@@ -30,10 +32,10 @@ const Brands = () => {
       {/* Header */}
       <div className="mb-8 border-b border-gray-100 pb-4 text-center sm:text-start">
         <h1 className="text-2xl lg:text-3xl font-bold text-gray-900">
-          Featured Brands
+          {t("featuredBrands")}
         </h1>
         <p className="text-gray-500 text-sm mt-1">
-          Explore world-class products from verified and official partner brands
+          {t("featuredBrandsSub")}
         </p>
       </div>
 
@@ -59,7 +61,7 @@ const Brands = () => {
                 <p className="text-xs sm:text-sm font-semibold text-gray-800 group-hover:text-green-600 transition-colors line-clamp-1">
                   {brand.name}
                 </p>
-                <FaArrowRight className="text-[10px] text-gray-400 group-hover:text-green-600 group-hover:translate-x-0.5 transition-all shrink-0" />
+                <FaArrowRight className="text-[10px] text-gray-400 group-hover:text-green-600 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5 transition-all shrink-0" />
               </div>
             </Link>
           ))}

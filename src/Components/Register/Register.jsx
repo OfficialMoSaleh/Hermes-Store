@@ -9,6 +9,7 @@ import { userContext } from "../Context/UserContext";
 import { FaUser, FaPhoneAlt, FaEye, FaEyeSlash } from "react-icons/fa";
 import { MdOutlineAlternateEmail } from "react-icons/md";
 import { RiLockPasswordFill } from "react-icons/ri";
+import { useTranslation } from "../Context/LanguageContext";
 
 export default function Register() {
   const [existEmail, setExistEmail] = useState(null);
@@ -17,6 +18,7 @@ export default function Register() {
   const [showRePassword, setShowRePassword] = useState(false);
 
   const { setUserData } = useContext(userContext);
+  const { t, isRtl } = useTranslation();
   const navigate = useNavigate();
 
   async function handleRegister(values) {
@@ -36,34 +38,39 @@ export default function Register() {
     } catch (error) {
       setloading(false);
       const msg =
-        error?.response?.data?.message || "Registration failed. Please check your details.";
+        error?.response?.data?.message ||
+        (isRtl ? "تعذر إنشاء الحساب. يرجى مراجعة البيانات المدخلة." : "Registration failed. Please check your details.");
       setExistEmail(msg);
     }
   }
 
   const validationSchema = Yup.object().shape({
     name: Yup.string()
-      .min(3, "Name must be at least 3 characters")
-      .max(25, "Name must not exceed 25 characters")
-      .required("Name is required"),
+      .min(3, isRtl ? "يجب أن يتكون الاسم من 3 أحرف على الأقل" : "Name must be at least 3 characters")
+      .max(25, isRtl ? "يجب ألا يتعدى الاسم 25 حرفاً" : "Name must not exceed 25 characters")
+      .required(isRtl ? "الاسم مطلوب" : "Name is required"),
     email: Yup.string()
-      .email("Please enter a valid email address")
-      .required("Email is required"),
+      .email(isRtl ? "يرجى إدخال بريد إلكتروني صحيح" : "Please enter a valid email address")
+      .required(isRtl ? "البريد الإلكتروني مطلوب" : "Email is required"),
     password: Yup.string()
       .matches(
         /^[A-Z][\w]{5,15}$/,
-        "Password must start with an uppercase letter and be 6-16 characters (e.g. Ahmed123)"
+        isRtl
+          ? "يجب أن تبدأ كلمة المرور بحرف كبير وتتكون من 6-16 حرفاً أو رقماً (مثال: Ahmed123)"
+          : "Password must start with an uppercase letter and be 6-16 characters (e.g. Ahmed123)"
       )
-      .required("Password is required"),
+      .required(isRtl ? "كلمة المرور مطلوبة" : "Password is required"),
     rePassword: Yup.string()
-      .oneOf([Yup.ref("password")], "Passwords do not match")
-      .required("Please confirm your password"),
+      .oneOf([Yup.ref("password")], isRtl ? "كلمتا المرور غير متطابقتين" : "Passwords do not match")
+      .required(isRtl ? "يرجى تأكيد كلمة المرور" : "Please confirm your password"),
     phone: Yup.string()
       .matches(
         /^(002|\+2)?01[0125][0-9]{8}$/,
-        "Please enter a valid Egyptian mobile number (e.g. 01012345678)"
+        isRtl
+          ? "يرجى إدخال رقم محمول مصري صحيح (مثال: 01012345678)"
+          : "Please enter a valid Egyptian mobile number (e.g. 01012345678)"
       )
-      .required("Phone number is required"),
+      .required(isRtl ? "رقم الهاتف مطلوب" : "Phone number is required"),
   });
 
   const formik = useFormik({
@@ -89,38 +96,38 @@ export default function Register() {
 
           <div className="relative z-10">
             <span className="text-white text-2xl font-black tracking-wider uppercase border-b-2 border-green-500 pb-1 inline-block">
-              Hermès Store
+              {t("brandName")} {t("brandStore")}
             </span>
           </div>
 
           <div className="relative z-10 space-y-4">
             <h2 className="text-white font-bold text-4xl leading-tight">
-              Create an Account
+              {t("signUpHeroTitle")}
             </h2>
             <p className="text-gray-200 text-base leading-relaxed">
-              Join our exclusive membership today. Enjoy faster checkouts, tailored recommendations, and order tracking.
+              {t("signUpHeroSub")}
             </p>
           </div>
 
           <div className="relative z-10 flex items-center gap-3 text-sm text-gray-300">
-            <span>Already have an account?</span>
+            <span>{t("alreadyHaveAccount")}</span>
             <Link
               to="/login"
               className="px-4 py-2 bg-white/20 hover:bg-white hover:text-gray-900 text-white font-semibold rounded-xl transition-all duration-200 border border-white/30"
             >
-              Sign In
+              {t("signIn")}
             </Link>
           </div>
         </div>
 
         {/* Right Form Card */}
         <div className="w-full lg:w-1/2 p-8 sm:p-12 flex flex-col justify-center">
-          <div className="mb-6 text-center lg:text-left">
+          <div className="mb-6 text-center lg:text-left rtl:lg:text-right">
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
-              Sign Up for Hermès
+              {t("signUpTitle")}
             </h1>
             <p className="text-gray-500 text-sm">
-              Fill in your details below to create your free account
+              {t("signUpSub")}
             </p>
           </div>
 
@@ -137,10 +144,10 @@ export default function Register() {
                 htmlFor="name"
                 className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1"
               >
-                Full Name
+                {t("fullNameLabel")}
               </label>
               <div className="flex items-center border border-gray-300 rounded-xl px-3.5 py-2.5 focus-within:border-green-600 focus-within:ring-2 focus-within:ring-green-100 transition-all bg-gray-50/50">
-                <FaUser className="text-gray-400 text-base mr-2.5 shrink-0" />
+                <FaUser className="text-gray-400 text-base ltr:mr-2.5 rtl:ml-2.5 shrink-0" />
                 <input
                   id="name"
                   className="w-full outline-none text-gray-800 text-sm bg-transparent"
@@ -149,7 +156,7 @@ export default function Register() {
                   onBlur={formik.handleBlur}
                   value={formik.values.name}
                   onChange={formik.handleChange}
-                  placeholder="e.g. Ahmed Ali"
+                  placeholder={isRtl ? "مثال: أحمد علي" : "e.g. Ahmed Ali"}
                 />
               </div>
               {formik.errors.name && formik.touched.name && (
@@ -165,10 +172,10 @@ export default function Register() {
                 htmlFor="email"
                 className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1"
               >
-                Email Address
+                {t("emailLabel")}
               </label>
               <div className="flex items-center border border-gray-300 rounded-xl px-3.5 py-2.5 focus-within:border-green-600 focus-within:ring-2 focus-within:ring-green-100 transition-all bg-gray-50/50">
-                <MdOutlineAlternateEmail className="text-gray-400 text-base mr-2.5 shrink-0" />
+                <MdOutlineAlternateEmail className="text-gray-400 text-base ltr:mr-2.5 rtl:ml-2.5 shrink-0" />
                 <input
                   id="email"
                   className="w-full outline-none text-gray-800 text-sm bg-transparent"
@@ -193,10 +200,10 @@ export default function Register() {
                 htmlFor="phone"
                 className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1"
               >
-                Mobile Number
+                {t("phoneLabel")}
               </label>
               <div className="flex items-center border border-gray-300 rounded-xl px-3.5 py-2.5 focus-within:border-green-600 focus-within:ring-2 focus-within:ring-green-100 transition-all bg-gray-50/50">
-                <FaPhoneAlt className="text-gray-400 text-sm mr-2.5 shrink-0" />
+                <FaPhoneAlt className="text-gray-400 text-sm ltr:mr-2.5 rtl:ml-2.5 shrink-0" />
                 <input
                   id="phone"
                   className="w-full outline-none text-gray-800 text-sm bg-transparent"
@@ -206,6 +213,7 @@ export default function Register() {
                   value={formik.values.phone}
                   onChange={formik.handleChange}
                   placeholder="01XXXXXXXXX"
+                  dir="ltr"
                 />
               </div>
               {formik.errors.phone && formik.touched.phone && (
@@ -221,10 +229,10 @@ export default function Register() {
                 htmlFor="password"
                 className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1"
               >
-                Password
+                {t("passwordLabel")}
               </label>
               <div className="flex items-center border border-gray-300 rounded-xl px-3.5 py-2.5 focus-within:border-green-600 focus-within:ring-2 focus-within:ring-green-100 transition-all bg-gray-50/50">
-                <RiLockPasswordFill className="text-gray-400 text-base mr-2.5 shrink-0" />
+                <RiLockPasswordFill className="text-gray-400 text-base ltr:mr-2.5 rtl:ml-2.5 shrink-0" />
                 <input
                   className="w-full outline-none text-gray-800 text-sm bg-transparent"
                   type={showPassword ? "text" : "password"}
@@ -238,7 +246,7 @@ export default function Register() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="text-gray-400 hover:text-gray-600 focus:outline-none ml-2"
+                  className="text-gray-400 hover:text-gray-600 focus:outline-none ltr:ml-2 rtl:mr-2"
                 >
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
                 </button>
@@ -256,10 +264,10 @@ export default function Register() {
                 htmlFor="rePassword"
                 className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1"
               >
-                Confirm Password
+                {t("confirmPasswordLabel")}
               </label>
               <div className="flex items-center border border-gray-300 rounded-xl px-3.5 py-2.5 focus-within:border-green-600 focus-within:ring-2 focus-within:ring-green-100 transition-all bg-gray-50/50">
-                <RiLockPasswordFill className="text-gray-400 text-base mr-2.5 shrink-0" />
+                <RiLockPasswordFill className="text-gray-400 text-base ltr:mr-2.5 rtl:ml-2.5 shrink-0" />
                 <input
                   className="w-full outline-none text-gray-800 text-sm bg-transparent"
                   type={showRePassword ? "text" : "password"}
@@ -273,7 +281,7 @@ export default function Register() {
                 <button
                   type="button"
                   onClick={() => setShowRePassword(!showRePassword)}
-                  className="text-gray-400 hover:text-gray-600 focus:outline-none ml-2"
+                  className="text-gray-400 hover:text-gray-600 focus:outline-none ltr:ml-2 rtl:mr-2"
                 >
                   {showRePassword ? <FaEyeSlash /> : <FaEye />}
                 </button>
@@ -294,21 +302,21 @@ export default function Register() {
               {loading ? (
                 <>
                   <BiLoaderCircle className="animate-spin text-2xl" />
-                  <span>Creating Account...</span>
+                  <span>{t("creatingAccount")}</span>
                 </>
               ) : (
-                "Create Account"
+                isRtl ? "إنشاء الحساب الآن" : "Create Account"
               )}
             </button>
 
             <div className="text-center pt-2">
               <p className="text-sm text-gray-600">
-                Already registered?{" "}
+                {t("alreadyHaveAccount")}{" "}
                 <Link
                   to="/login"
                   className="font-semibold text-green-600 hover:underline"
                 >
-                  Sign In
+                  {t("signIn")}
                 </Link>
               </p>
             </div>

@@ -4,12 +4,14 @@ import Spinner from "../Spinner/Spinner";
 import { Link, useParams } from "react-router-dom";
 import RecentProducts from "../RecentProducts/RecentProducts";
 import { FaChevronRight } from "react-icons/fa";
+import { useTranslation } from "../Context/LanguageContext";
 
 export default function BrandsItem() {
   const { id } = useParams();
   const [brand, setBrand] = useState(null);
   const [brandProducts, setBrandProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const { t } = useTranslation();
 
   async function getBrand() {
     try {
@@ -36,15 +38,15 @@ export default function BrandsItem() {
       {/* Breadcrumb Navigation */}
       <nav className="flex items-center gap-2 text-xs sm:text-sm text-gray-500 mb-6">
         <Link to="/" className="hover:text-green-600 transition-colors">
-          Home
+          {t("navHome")}
         </Link>
-        <FaChevronRight className="text-[10px]" />
+        <FaChevronRight className="text-[10px] rtl:rotate-180" />
         <Link to="/brands" className="hover:text-green-600 transition-colors">
-          Brands
+          {t("navBrands")}
         </Link>
         {brand?.name && (
           <>
-            <FaChevronRight className="text-[10px]" />
+            <FaChevronRight className="text-[10px] rtl:rotate-180" />
             <span className="text-gray-900 font-semibold">{brand.name}</span>
           </>
         )}
@@ -63,19 +65,19 @@ export default function BrandsItem() {
             </div>
             <div>
               <span className="text-xs font-semibold uppercase tracking-wider text-green-600">
-                Official Brand Store
+                {t("officialStore")}
               </span>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">
                 {brand.name}
               </h1>
               <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                Authentic and guaranteed items from {brand.name}
+                {t("officialStoreSub", { name: brand.name })}
               </p>
             </div>
           </div>
           <div className="text-center sm:text-right shrink-0">
             <span className="inline-block px-4 py-2 bg-green-50 text-green-700 border border-green-200 rounded-xl text-xs sm:text-sm font-bold">
-              {brandProducts.length} {brandProducts.length === 1 ? "Product" : "Products"} Available
+              {t("availableProducts", { count: brandProducts.length })}
             </span>
           </div>
         </div>
@@ -84,13 +86,14 @@ export default function BrandsItem() {
       {/* Products Section Header */}
       <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-6">
         <h2 className="text-xl font-bold text-gray-800">
-          Products by {brand?.name || "Brand"}
+          {t("navProducts")} - {brand?.name || t("brandLabel")}
         </h2>
         <Link
           to="/brands"
-          className="text-xs sm:text-sm font-semibold text-green-600 hover:text-green-700 hover:underline"
+          className="text-xs sm:text-sm font-semibold text-green-600 hover:text-green-700 hover:underline flex items-center gap-1"
         >
-          All Brands &rarr;
+          <span>{t("navBrands")}</span>
+          <span className="rtl:rotate-180">&rarr;</span>
         </Link>
       </div>
 
@@ -108,16 +111,16 @@ export default function BrandsItem() {
       ) : (
         <div className="text-center py-16 bg-white rounded-2xl border border-gray-100 shadow-sm max-w-md mx-auto my-8">
           <p className="text-lg font-bold text-gray-800 mb-2">
-            No products found for this brand
+            {t("noProductsFound")}
           </p>
           <p className="text-sm text-gray-500 mb-6">
-            Check back later for new arrivals or explore other featured brands.
+            {t("noProductsSub")}
           </p>
           <Link
             to="/brands"
             className="px-6 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl font-semibold text-sm transition-colors"
           >
-            Explore Other Brands
+            {t("browseCatalog")}
           </Link>
         </div>
       )}

@@ -3,6 +3,7 @@ import { userContext } from "../Context/UserContext";
 import { CartContext } from "../Context/CartContext";
 import { Link, useNavigate } from "react-router-dom";
 import { BiLoaderCircle } from "react-icons/bi";
+import { useTranslation } from "../Context/LanguageContext";
 import {
   FaUser,
   FaEnvelope,
@@ -44,6 +45,7 @@ export default function Profile() {
   const { userData, setUserData } = useContext(userContext);
   const { getUserOrders, wishlistCount, numOfCartItems, clearCartState } =
     useContext(CartContext);
+  const { t, isRtl } = useTranslation();
   const navigate = useNavigate();
 
   const [orders, setOrders] = useState([]);
@@ -54,11 +56,11 @@ export default function Profile() {
   const decoded = decodeToken(token);
 
   const userName =
-    localStorage.getItem("userName") || decoded?.name || "Valued Customer";
+    localStorage.getItem("userName") || decoded?.name || (isRtl ? "العميل المميز" : "Valued Customer");
   const userEmail =
-    localStorage.getItem("userEmail") || (orders[0]?.user?.email) || "Customer Account";
+    localStorage.getItem("userEmail") || (orders[0]?.user?.email) || (isRtl ? "حساب العميل" : "Customer Account");
   const userId = decoded?.id || decoded?._id || decoded?.userId;
-  const userRole = decoded?.role || "Customer";
+  const userRole = decoded?.role || (isRtl ? "عميل المتجر" : "Customer");
 
   useEffect(() => {
     async function loadOrders() {
@@ -82,10 +84,10 @@ export default function Profile() {
 
   function handleLogout() {
     swal({
-      title: "Confirm Logout",
-      text: "Are you sure you want to log out from your account?",
+      title: t("confirmLogoutTitle"),
+      text: t("confirmLogoutText"),
       icon: "warning",
-      buttons: ["Cancel", "Logout"],
+      buttons: [t("cancel"), t("signOut")],
       dangerMode: true,
     }).then((willLogout) => {
       if (willLogout) {
@@ -94,7 +96,7 @@ export default function Profile() {
         localStorage.removeItem("userEmail");
         if (setUserData) setUserData(null);
         if (clearCartState) clearCartState();
-        toast.success("Logged out successfully");
+        toast.success(isRtl ? "تم تسجيل الخروج بنجاح" : "Logged out successfully");
         navigate("/login");
       }
     });
@@ -153,17 +155,17 @@ export default function Profile() {
               onClick={handleLogout}
               className="px-4 py-2 bg-white/10 hover:bg-red-600 hover:text-white text-white border border-white/20 rounded-xl text-sm font-medium transition-all duration-300 flex items-center gap-2 self-center sm:self-start"
             >
-              <FaSignOutAlt />
-              <span>Logout</span>
+              <FaSignOutAlt className="rtl:rotate-180" />
+              <span>{t("signOut")}</span>
             </button>
           </div>
         </div>
 
         {/* Quick Stats Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-gray-100 bg-gray-50/50">
+        <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x rtl:md:divide-x-reverse divide-gray-100 bg-gray-50/50">
           <div className="p-5 text-center">
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-              Total Orders
+              {t("totalOrdersCount")}
             </p>
             <p className="text-2xl font-bold text-gray-900 mt-1">
               {orders.length}
@@ -172,10 +174,10 @@ export default function Profile() {
 
           <div className="p-5 text-center">
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-              Paid Purchases
+              {t("paidSpend")}
             </p>
             <p className="text-2xl font-bold text-green-600 mt-1">
-              {totalSpent} <span className="text-xs font-normal">EGP</span>
+              {totalSpent} <span className="text-xs font-normal">{t("egp")}</span>
             </p>
           </div>
 
@@ -185,7 +187,7 @@ export default function Profile() {
           >
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center justify-center gap-1">
               <FaHeart className="text-red-500 group-hover:scale-110 transition-transform" />
-              Wishlist Items
+              {t("navWishlist")}
             </p>
             <p className="text-2xl font-bold text-gray-900 mt-1">
               {wishlistCount}
@@ -198,7 +200,7 @@ export default function Profile() {
           >
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center justify-center gap-1">
               <FaShoppingBag className="text-orange-600 group-hover:scale-110 transition-transform" />
-              Cart Items
+              {t("navCart")}
             </p>
             <p className="text-2xl font-bold text-gray-900 mt-1">
               {numOfCartItems}
@@ -212,10 +214,10 @@ export default function Profile() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
           <div>
             <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
-              Order History & Purchases
+              {t("navOrders")}
             </h2>
             <p className="text-xs sm:text-sm text-gray-500">
-              Review all your placed orders and payment records
+              {t("profileSub")}
             </p>
           </div>
 
@@ -230,7 +232,7 @@ export default function Profile() {
                     : "text-gray-600 hover:text-gray-900"
                 }`}
               >
-                All ({orders.length})
+                {t("allOrdersTab")} ({orders.length})
               </button>
               <button
                 onClick={() => setActiveTab("paid")}
@@ -240,7 +242,7 @@ export default function Profile() {
                     : "text-gray-600 hover:text-green-700"
                 }`}
               >
-                Paid ({paidOrdersCount})
+                {t("paidOrdersTab")} ({paidOrdersCount})
               </button>
               <button
                 onClick={() => setActiveTab("unpaid")}
@@ -250,7 +252,7 @@ export default function Profile() {
                     : "text-gray-600 hover:text-amber-700"
                 }`}
               >
-                Cash / Pending ({unpaidOrdersCount})
+                {t("pendingOrdersTab")} ({unpaidOrdersCount})
               </button>
             </div>
           )}
@@ -265,14 +267,14 @@ export default function Profile() {
           <div className="space-y-6">
             {filteredOrders.map((order) => {
               const orderDate = order?.createdAt
-                ? new Date(order.createdAt).toLocaleDateString("en-US", {
+                ? new Date(order.createdAt).toLocaleDateString(isRtl ? "ar-EG" : "en-US", {
                     year: "numeric",
                     month: "short",
                     day: "numeric",
                     hour: "2-digit",
                     minute: "2-digit",
                   })
-                : "Recent";
+                : (isRtl ? "مؤخراً" : "Recent");
 
               return (
                 <div
@@ -284,10 +286,10 @@ export default function Profile() {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                          Order #
+                          {t("orderNum")}
                         </span>
-                        <span className="text-sm font-bold text-gray-900">
-                          {order.id || order._id?.slice(-8)}
+                        <span className="text-sm font-bold text-gray-900" dir="ltr">
+                          #{order.id || order._id?.slice(-8)}
                         </span>
                       </div>
                       <p className="text-xs text-gray-500 mt-0.5">{orderDate}</p>
@@ -304,11 +306,11 @@ export default function Profile() {
                       >
                         {order.paymentMethodType === "card" ? (
                           <>
-                            <FaCreditCard className="text-xs" /> Online Card
+                            <FaCreditCard className="text-xs" /> {isRtl ? "بطاقة دفع إلكتروني" : "Online Card"}
                           </>
                         ) : (
                           <>
-                            <FaMoneyBillWave className="text-xs" /> Cash On Delivery
+                            <FaMoneyBillWave className="text-xs" /> {isRtl ? "الدفع عند الاستلام" : "Cash On Delivery"}
                           </>
                         )}
                       </span>
@@ -323,11 +325,11 @@ export default function Profile() {
                       >
                         {order.isPaid ? (
                           <>
-                            <FaCheckCircle className="text-xs" /> Paid
+                            <FaCheckCircle className="text-xs" /> {t("orderPaidBadge")}
                           </>
                         ) : (
                           <>
-                            <FaClock className="text-xs" /> Payment Pending
+                            <FaClock className="text-xs" /> {t("orderPendingBadge")}
                           </>
                         )}
                       </span>
@@ -341,7 +343,7 @@ export default function Profile() {
                         }`}
                       >
                         <FaShippingFast className="text-xs" />
-                        {order.isDelivered ? "Delivered" : "In Transit"}
+                        {order.isDelivered ? t("delivered") : t("inTransit")}
                       </span>
                     </div>
                   </div>
@@ -369,17 +371,17 @@ export default function Profile() {
                                 {product?.title}
                               </Link>
                               <p className="text-xs text-gray-500 mt-1">
-                                Qty:{" "}
+                                {isRtl ? "الكمية:" : "Qty:"}{" "}
                                 <span className="font-semibold text-gray-700">
                                   {item?.count}
                                 </span>{" "}
-                                &times; {item?.price} EGP
+                                &times; {item?.price} {t("egp")}
                               </p>
                             </div>
                           </div>
 
                           <p className="text-sm font-bold text-gray-900 shrink-0">
-                            {item?.count * item?.price} EGP
+                            {item?.count * item?.price} {t("egp")}
                           </p>
                         </div>
                       );
@@ -389,15 +391,15 @@ export default function Profile() {
                   {/* Order Footer */}
                   <div className="bg-gray-50 px-6 py-3 border-t border-gray-100 flex flex-wrap items-center justify-between text-sm">
                     <div className="text-xs text-gray-600">
-                      <span className="font-medium">Shipping to: </span>
-                      {order?.shippingAddress?.city || "Customer"} -{" "}
-                      {order?.shippingAddress?.details || "Default Address"} (
-                      {order?.shippingAddress?.phone || "No Phone"})
+                      <span className="font-medium">{t("deliverTo")} </span>
+                      {order?.shippingAddress?.city || (isRtl ? "العميل" : "Customer")} -{" "}
+                      {order?.shippingAddress?.details || (isRtl ? "العنوان الافتراضي" : "Default Address")} (
+                      {order?.shippingAddress?.phone || (isRtl ? "لا يوجد هاتف" : "No Phone")})
                     </div>
                     <div className="text-sm font-bold text-gray-900 mt-1 sm:mt-0">
-                      Total:{" "}
+                      {t("totalPrice")}{" "}
                       <span className="text-green-700 text-base">
-                        {order.totalOrderPrice} EGP
+                        {order.totalOrderPrice} {t("egp")}
                       </span>
                     </div>
                   </div>
@@ -413,16 +415,16 @@ export default function Profile() {
               alt="No orders"
             />
             <h3 className="text-xl font-bold text-gray-800 mb-1">
-              No Orders Found in this Category
+              {t("noOrdersTitle")}
             </h3>
             <p className="text-gray-500 text-sm max-w-sm mb-6">
-              You haven't placed any orders matching this filter yet. Check out our products to start shopping!
+              {t("noOrdersSub")}
             </p>
             <Link
               to="/products"
               className="px-6 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors duration-200 text-sm shadow-sm"
             >
-              Start Shopping
+              {t("startShopping")}
             </Link>
           </div>
         )}

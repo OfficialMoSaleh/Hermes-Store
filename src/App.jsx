@@ -91,19 +91,21 @@ let routers = createBrowserRouter([
 
 
 
-function App() {
+import LanguageContextProvider from "./Components/Context/LanguageContext.jsx";
 
+function App() {
   return (
     <>
-    <CartContextProvider>
-    <UserContextProvider>
-    <RouterProvider router={routers}>
-        </RouterProvider>
-        <Toaster />
-    </UserContextProvider>
-    </CartContextProvider>
+      <LanguageContextProvider>
+        <CartContextProvider>
+          <UserContextProvider>
+            <RouterProvider router={routers} />
+            <Toaster />
+          </UserContextProvider>
+        </CartContextProvider>
+      </LanguageContextProvider>
     </>
-  )
+  );
 }
 
 export default App;

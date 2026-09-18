@@ -8,11 +8,13 @@ import { BiLoaderCircle } from "react-icons/bi";
 import { RiLockPasswordLine } from "react-icons/ri";
 import { MdOutlineAlternateEmail, MdArrowBack } from "react-icons/md";
 import { FaEye, FaEyeSlash, FaKey } from "react-icons/fa";
+import { useTranslation } from "../Context/LanguageContext";
 
 export default function ResetPassword() {
   const { resetPasswordApi, email } = useContext(userContext);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const { t, isRtl } = useTranslation();
   const navigate = useNavigate();
 
   async function handleResetPassword(values) {
@@ -20,15 +22,23 @@ export default function ResetPassword() {
     try {
       const res = await resetPasswordApi(values);
       if (res?.data?.token) {
-        toast.success("Password reset successfully! Please log in.");
+        toast.success(
+          isRtl
+            ? "تم إعادة تعيين كلمة المرور بنجاح! يرجى تسجيل الدخول."
+            : "Password reset successfully! Please log in."
+        );
         navigate("/login");
       } else {
         toast.error(
-          res?.response?.data?.message || "Failed to reset password. Please verify your details."
+          isRtl
+            ? "فشل إعادة تعيين كلمة المرور. يرجى التحقق من البيانات المدخلة."
+            : (res?.response?.data?.message || "Failed to reset password. Please verify your details.")
         );
       }
     } catch (err) {
-      toast.error(err?.response?.data?.message || "An error occurred");
+      toast.error(
+        err?.response?.data?.message || (isRtl ? "حدث خطأ أثناء التحديث" : "An error occurred")
+      );
     } finally {
       setIsLoading(false);
     }
@@ -36,13 +46,15 @@ export default function ResetPassword() {
 
   const validationSchema = Yup.object({
     email: Yup.string()
-      .required("Email address is required")
-      .email("Please enter a valid email address"),
+      .required(isRtl ? "البريد الإلكتروني مطلوب" : "Email address is required")
+      .email(isRtl ? "يرجى إدخال بريد إلكتروني صحيح" : "Please enter a valid email address"),
     newPassword: Yup.string()
-      .required("New password is required")
+      .required(isRtl ? "كلمة المرور الجديدة مطلوبة" : "New password is required")
       .matches(
         /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/,
-        "Password must be at least 8 characters long with uppercase, lowercase, and a number"
+        isRtl
+          ? "يجب ألا تقل كلمة المرور عن 8 خانات وتحتوي على أحرف كبيرة وصغيرة ورقم"
+          : "Password must be at least 8 characters long with uppercase, lowercase, and a number"
       ),
   });
 
@@ -63,9 +75,11 @@ export default function ResetPassword() {
           <div className="w-12 h-12 bg-green-50 text-green-600 rounded-2xl mx-auto flex items-center justify-center text-2xl mb-3 shadow-inner">
             <FaKey />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Set New Password</h1>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {t("newPasswordTitle")}
+          </h1>
           <p className="text-gray-500 text-xs sm:text-sm mt-1">
-            Create a strong, secure new password for your account
+            {t("newPasswordSub")}
           </p>
         </div>
 
@@ -76,10 +90,10 @@ export default function ResetPassword() {
               htmlFor="email"
               className="block text-xs font-semibold text-gray-700 mb-1.5"
             >
-              Email Address
+              {t("emailLabel")}
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+              <div className="absolute inset-y-0 ltr:left-0 rtl:right-0 ltr:pl-3.5 rtl:pr-3.5 flex items-center pointer-events-none text-gray-400">
                 <MdOutlineAlternateEmail className="text-lg" />
               </div>
               <input
@@ -90,7 +104,7 @@ export default function ResetPassword() {
                 value={formik.values.email}
                 onChange={formik.handleChange}
                 placeholder="name@example.com"
-                className={`w-full pl-10 pr-4 py-2.5 bg-gray-50 border rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 transition-all ${
+                className={`w-full ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4 py-2.5 bg-gray-50 border rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                   formik.touched.email && formik.errors.email
                     ? "border-red-500 focus:ring-red-200"
                     : "border-gray-200 focus:border-green-500 focus:ring-green-100"
@@ -110,10 +124,10 @@ export default function ResetPassword() {
               htmlFor="newPassword"
               className="block text-xs font-semibold text-gray-700 mb-1.5"
             >
-              New Password
+              {isRtl ? "كلمة المرور الجديدة" : "New Password"}
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+              <div className="absolute inset-y-0 ltr:left-0 rtl:right-0 ltr:pl-3.5 rtl:pr-3.5 flex items-center pointer-events-none text-gray-400">
                 <RiLockPasswordLine className="text-lg" />
               </div>
               <input
@@ -124,7 +138,7 @@ export default function ResetPassword() {
                 value={formik.values.newPassword}
                 onChange={formik.handleChange}
                 placeholder="••••••••"
-                className={`w-full pl-10 pr-11 py-2.5 bg-gray-50 border rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 transition-all ${
+                className={`w-full ltr:pl-10 ltr:pr-11 rtl:pr-10 rtl:pl-11 py-2.5 bg-gray-50 border rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                   formik.touched.newPassword && formik.errors.newPassword
                     ? "border-red-500 focus:ring-red-200"
                     : "border-gray-200 focus:border-green-500 focus:ring-green-100"
@@ -133,7 +147,7 @@ export default function ResetPassword() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
+                className="absolute inset-y-0 ltr:right-0 rtl:left-0 ltr:pr-3.5 rtl:pl-3.5 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
                 tabIndex={-1}
               >
                 {showPassword ? (
@@ -159,7 +173,7 @@ export default function ResetPassword() {
             {isLoading ? (
               <BiLoaderCircle className="animate-spin text-xl" />
             ) : (
-              "Confirm & Reset Password"
+              t("resetPasswordBtn")
             )}
           </button>
         </form>
@@ -170,8 +184,8 @@ export default function ResetPassword() {
             to="/login"
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-600 hover:text-green-600 transition-colors"
           >
-            <MdArrowBack className="text-base" />
-            Back to Login
+            <MdArrowBack className="text-base rtl:rotate-180" />
+            {t("backToLogin")}
           </Link>
         </div>
       </div>

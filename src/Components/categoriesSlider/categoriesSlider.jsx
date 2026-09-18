@@ -3,9 +3,11 @@ import Slider from "react-slick";
 import axios from "axios";
 import { Link } from "react-router-dom";
 import { FaChevronRight } from "react-icons/fa";
+import { useTranslation } from "../Context/LanguageContext";
 
 export default function CategoriesSlider() {
   const [categories, setCategories] = useState([]);
+  const { t } = useTranslation();
 
   async function getRecentcategories() {
     try {
@@ -69,18 +71,18 @@ export default function CategoriesSlider() {
       <div className="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
-            Top Categories
+            {t("topCategories")}
           </h2>
           <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-            Explore products across popular departments
+            {t("topCategoriesSub")}
           </p>
         </div>
         <Link
           to="/categories"
           className="text-xs sm:text-sm font-semibold text-green-600 hover:text-green-700 flex items-center gap-1 group"
         >
-          <span>View All</span>
-          <FaChevronRight className="text-[10px] group-hover:translate-x-0.5 transition-transform" />
+          <span>{t("viewAll")}</span>
+          <FaChevronRight className="text-[10px] rtl:rotate-180 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform" />
         </Link>
       </div>
 

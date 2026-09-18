@@ -3,9 +3,11 @@ import Slider from "react-slick";
 import axios from "axios";
 import { Link } from "react-router-dom";
 import { FaChevronRight } from "react-icons/fa";
+import { useTranslation } from "../Context/LanguageContext";
 
 export default function BrandsSlider() {
   const [brands, setBrands] = useState([]);
+  const { t } = useTranslation();
 
   async function getRecentbrands() {
     try {
@@ -69,18 +71,18 @@ export default function BrandsSlider() {
       <div className="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
-            Official Brand Partners
+            {t("brandPartners")}
           </h2>
           <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-            100% genuine products directly from authorized distributors
+            {t("brandPartnersSub")}
           </p>
         </div>
         <Link
           to="/brands"
           className="text-xs sm:text-sm font-semibold text-green-600 hover:text-green-700 flex items-center gap-1 group"
         >
-          <span>View All</span>
-          <FaChevronRight className="text-[10px] group-hover:translate-x-0.5 transition-transform" />
+          <span>{t("viewAll")}</span>
+          <FaChevronRight className="text-[10px] rtl:rotate-180 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform" />
         </Link>
       </div>
 

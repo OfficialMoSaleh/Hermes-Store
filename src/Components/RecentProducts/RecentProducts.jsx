@@ -4,12 +4,14 @@ import { Link, useNavigate } from "react-router-dom";
 import { CartContext } from "../Context/CartContext";
 import { BiLoaderCircle } from "react-icons/bi";
 import { userContext } from "../Context/UserContext";
+import { useTranslation } from "../Context/LanguageContext";
 import swal from "sweetalert";
 
 export default function RecentProducts({ product }) {
   const { addToCart, addToWishList, wishListDetails, removeItemFromWishList, isInWishlist } =
     useContext(CartContext);
   const { userData } = useContext(userContext);
+  const { t } = useTranslation();
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [isTogglingWishlist, setIsTogglingWishlist] = useState(false);
   const navigate = useNavigate();
@@ -25,10 +27,10 @@ export default function RecentProducts({ product }) {
     e.stopPropagation();
     if (!userData) {
       swal({
-        title: "Sign In Required",
-        text: "Please sign in first to save this product to your wishlist.",
+        title: t("signInRequired"),
+        text: t("signInPromptWish"),
         icon: "info",
-        buttons: ["Continue Browsing", "Sign In"],
+        buttons: [t("continueBrowsing"), t("signIn")],
       }).then((willLogin) => {
         if (willLogin) {
           navigate("/login");
@@ -53,10 +55,10 @@ export default function RecentProducts({ product }) {
     e.stopPropagation();
     if (!userData) {
       swal({
-        title: "Sign In Required",
-        text: "Please sign in first to add products to your shopping cart.",
+        title: t("signInRequired"),
+        text: t("signInPromptCart"),
         icon: "info",
-        buttons: ["Continue Browsing", "Sign In"],
+        buttons: [t("continueBrowsing"), t("signIn")],
       }).then((willLogin) => {
         if (willLogin) {
           navigate("/login");
@@ -72,15 +74,14 @@ export default function RecentProducts({ product }) {
     }
   };
 
-
   return (
     <div className="bg-white rounded-2xl border border-gray-100 p-3.5 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative">
       {/* Wishlist Button */}
       <button
         onClick={toggleFavorite}
         disabled={isTogglingWishlist}
-        title={isFav ? "Remove from wishlist" : "Add to wishlist"}
-        className="w-9 h-9 rounded-full bg-white/95 backdrop-blur shadow-sm hover:shadow border border-gray-100 flex items-center justify-center absolute top-3 right-3 z-10 transition-transform active:scale-90"
+        title={isFav ? t("removeFromWishlist") : t("saveToWishlist")}
+        className="w-9 h-9 rounded-full bg-white/95 backdrop-blur shadow-sm hover:shadow border border-gray-100 flex items-center justify-center absolute top-3 rtl:left-3 ltr:right-3 z-10 transition-transform active:scale-90"
       >
         {isTogglingWishlist ? (
           <BiLoaderCircle className="animate-spin text-sm text-gray-500" />
@@ -94,8 +95,8 @@ export default function RecentProducts({ product }) {
       </button>
 
       {/* Sale/New Badge */}
-      <span className="absolute top-3 left-3 bg-orange-600 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md shadow-sm z-10">
-        New
+      <span className="absolute top-3 rtl:right-3 ltr:left-3 bg-orange-600 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md shadow-sm z-10">
+        {t("newBadge")}
       </span>
 
       {/* Product Image & Info */}
@@ -111,7 +112,7 @@ export default function RecentProducts({ product }) {
         <div className="flex flex-col flex-1 justify-between">
           <div>
             <p className="text-main text-xs font-semibold uppercase tracking-wider mb-1 truncate">
-              {product?.category?.name || product?.name || "Hermès Store"}
+              {product?.category?.name || product?.name || t("brandName")}
             </p>
             <h3 className="font-semibold text-gray-900 text-sm line-clamp-2 h-10 mb-2 group-hover:text-blue-600 transition-colors leading-snug">
               {product.title}
@@ -120,7 +121,7 @@ export default function RecentProducts({ product }) {
 
           <div className="flex items-center justify-between my-2">
             <span className="text-base font-bold text-gray-900">
-              {product.price} <span className="text-xs font-medium text-gray-500">EGP</span>
+              {product.price} <span className="text-xs font-medium text-gray-500">{t("egp")}</span>
             </span>
             <span className="flex items-center gap-1 text-xs font-semibold text-gray-700 bg-amber-50 border border-amber-200/60 px-1.5 py-0.5 rounded">
               <FaStar className="text-amber-500 text-xs" />
@@ -139,12 +140,12 @@ export default function RecentProducts({ product }) {
         {isAddingToCart ? (
           <>
             <BiLoaderCircle className="animate-spin text-lg" />
-            <span>Adding...</span>
+            <span>{t("addingToCart")}</span>
           </>
         ) : (
           <>
             <FaShoppingBag className="text-xs" />
-            <span>Add to Cart</span>
+            <span>{t("addToCart")}</span>
           </>
         )}
       </button>

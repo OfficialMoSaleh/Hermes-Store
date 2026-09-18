@@ -4,6 +4,7 @@ import { FaHeart, FaStar, FaTrashAlt } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import emptyWishList from "../../assets/images/empty-whislist.jpg";
 import { BiLoaderCircle } from "react-icons/bi";
+import { useTranslation } from "../Context/LanguageContext";
 
 export default function WishList() {
   const {
@@ -12,6 +13,7 @@ export default function WishList() {
     removeItemFromWishList,
     wishListDetails,
   } = useContext(CartContext);
+  const { t } = useTranslation();
 
   const [loading, setLoading] = useState(true);
   const [loadingItems, setLoadingItems] = useState([]); // Track loading for "Add to Cart"
@@ -64,14 +66,17 @@ export default function WishList() {
           <div className="flex items-center justify-between mb-8 border-b border-gray-100 pb-4">
             <div>
               <h1 className="text-2xl lg:text-3xl font-bold text-gray-900">
-                My Wishlist
+                {t("wishlistTitle")}
               </h1>
               <p className="text-gray-500 text-sm mt-1">
-                Saved items you love, ready to be added to your cart anytime
+                {t("wishlistSub")}
               </p>
             </div>
             <span className="px-3.5 py-1.5 bg-red-50 text-red-600 border border-red-200 rounded-full text-xs sm:text-sm font-bold">
-              {wishListDetails.length} {wishListDetails.length === 1 ? "Item" : "Items"}
+              {wishListDetails.length}{" "}
+              {wishListDetails.length === 1
+                ? t("itemCount_one")
+                : t("itemCount_other")}
             </span>
           </div>
 
@@ -90,8 +95,8 @@ export default function WishList() {
                   <button
                     onClick={() => handleRemoveFromWishlist(itemId)}
                     disabled={isLoadingRemove}
-                    title="Remove from wishlist"
-                    className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm shadow-md border border-gray-100 flex items-center justify-center text-red-500 hover:bg-red-50 hover:scale-110 active:scale-95 transition-all duration-200"
+                    title={t("removeFromWishlist")}
+                    className="absolute top-4 rtl:left-4 ltr:right-4 z-10 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm shadow-md border border-gray-100 flex items-center justify-center text-red-500 hover:bg-red-50 hover:scale-110 active:scale-95 transition-all duration-200"
                   >
                     {isLoadingRemove ? (
                       <BiLoaderCircle className="animate-spin text-sm" />
@@ -110,14 +115,14 @@ export default function WishList() {
                       />
                     </div>
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-green-600 block mb-1">
-                      {item.category?.name || item.name || "Product"}
+                      {item.category?.name || item.name || t("brandName")}
                     </span>
                     <h2 className="font-semibold text-gray-800 text-xs sm:text-sm line-clamp-2 h-9 mb-2 group-hover:text-green-600 transition-colors">
                       {item.title}
                     </h2>
                     <div className="flex items-center justify-between my-2">
                       <span className="text-sm sm:text-base font-bold text-gray-900">
-                        {item.price} <span className="text-xs text-gray-500 font-normal">EGP</span>
+                        {item.price} <span className="text-xs text-gray-500 font-normal">{t("egp")}</span>
                       </span>
                       <span className="flex items-center gap-1 text-xs font-semibold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full border border-amber-200">
                         <FaStar className="text-amber-500 text-[10px]" />
@@ -134,7 +139,7 @@ export default function WishList() {
                     {isLoadingAdd ? (
                       <BiLoaderCircle className="animate-spin text-lg" />
                     ) : (
-                      "Add to Cart"
+                      t("addToCart")
                     )}
                   </button>
                 </div>
@@ -150,16 +155,16 @@ export default function WishList() {
             alt="empty wishlist"
           />
           <h2 className="text-2xl font-bold text-gray-800">
-            Your Wishlist is Empty
+            {t("emptyWishlistTitle")}
           </h2>
           <p className="text-gray-500 text-sm">
-            Save items you love by clicking the heart icon on any product, and they'll appear here for quick access.
+            {t("emptyWishlistSub")}
           </p>
           <Link
             to="/products"
             className="mt-4 px-8 py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition-colors duration-200 text-sm shadow-md"
           >
-            Discover Products
+            {t("discoverProducts")}
           </Link>
         </div>
       )}

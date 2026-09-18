@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { useTranslation } from "../Context/LanguageContext";
 import {
   FaCreditCard,
   FaMoneyBillWave,
@@ -11,14 +12,15 @@ import {
 
 export default function Footer() {
   const [email, setEmail] = useState("");
+  const { t, isRtl } = useTranslation();
 
   const handleSubscribe = (e) => {
     e.preventDefault();
     if (!email.trim() || !email.includes("@")) {
-      toast.error("Please enter a valid email address");
+      toast.error(isRtl ? "يرجى إدخال بريد إلكتروني صحيح" : "Please enter a valid email address");
       return;
     }
-    toast.success("Thank you for subscribing to Hermès newsletter!");
+    toast.success(t("footerSubscribed"));
     setEmail("");
   };
 
@@ -32,8 +34,8 @@ export default function Footer() {
               <FaTruck />
             </div>
             <div>
-              <h4 className="font-bold text-white">Fast Delivery</h4>
-              <p className="text-gray-400 text-xs mt-0.5">Reliable shipping nationwide</p>
+              <h4 className="font-bold text-white">{isRtl ? "توصيل سريع" : "Fast Delivery"}</h4>
+              <p className="text-gray-400 text-xs mt-0.5">{isRtl ? "شحن آمن وموثوق لكافة المحافظات" : "Reliable shipping nationwide"}</p>
             </div>
           </div>
 
@@ -42,8 +44,8 @@ export default function Footer() {
               <FaShieldAlt />
             </div>
             <div>
-              <h4 className="font-bold text-white">Secure Checkout</h4>
-              <p className="text-gray-400 text-xs mt-0.5">100% encrypted & protected</p>
+              <h4 className="font-bold text-white">{isRtl ? "دفع آمن 100%" : "Secure Checkout"}</h4>
+              <p className="text-gray-400 text-xs mt-0.5">{isRtl ? "معاملات مشفرة ومحمية بالكامل" : "100% encrypted & protected"}</p>
             </div>
           </div>
 
@@ -52,8 +54,8 @@ export default function Footer() {
               <FaMoneyBillWave />
             </div>
             <div>
-              <h4 className="font-bold text-white">Cash on Delivery</h4>
-              <p className="text-gray-400 text-xs mt-0.5">Pay upon package arrival</p>
+              <h4 className="font-bold text-white">{isRtl ? "الدفع عند الاستلام" : "Cash on Delivery"}</h4>
+              <p className="text-gray-400 text-xs mt-0.5">{isRtl ? "ادفع نقداً بعد فحص شحنتك" : "Pay upon package arrival"}</p>
             </div>
           </div>
 
@@ -62,8 +64,8 @@ export default function Footer() {
               <FaCreditCard />
             </div>
             <div>
-              <h4 className="font-bold text-white">Credit & Debit Cards</h4>
-              <p className="text-gray-400 text-xs mt-0.5">Visa, Mastercard accepted</p>
+              <h4 className="font-bold text-white">{isRtl ? "بطاقات الدفع الإلكتروني" : "Credit & Debit Cards"}</h4>
+              <p className="text-gray-400 text-xs mt-0.5">{isRtl ? "فيزا وماستركارد وميزة" : "Visa, Mastercard accepted"}</p>
             </div>
           </div>
         </div>
@@ -74,15 +76,15 @@ export default function Footer() {
           <div className="lg:col-span-2 space-y-4">
             <Link to="/" className="inline-block">
               <h2 className="text-2xl font-black tracking-wider text-white uppercase">
-                Hermès <span className="text-green-500">Store</span>
+                {isRtl ? "هيرميس" : "Hermès"} <span className="text-green-500">{isRtl ? "ستور" : "Store"}</span>
               </h2>
             </Link>
             <p className="text-gray-400 text-sm leading-relaxed max-w-sm">
-              Your premier online shopping destination for modern lifestyle, technology, fashion, and daily essentials.
+              {t("footerAbout")}
             </p>
             <div className="pt-2">
               <p className="text-xs text-gray-500">
-                Customer Support: <span className="text-gray-300 font-medium">+20 100 000 0000</span>
+                {isRtl ? "خدمة العملاء:" : "Customer Support:"} <span className="text-gray-300 font-medium ltr:inline-block" dir="ltr">+20 100 000 0000</span>
               </p>
             </div>
           </div>
@@ -90,27 +92,27 @@ export default function Footer() {
           {/* Quick Links */}
           <div className="space-y-3">
             <h3 className="text-white text-sm font-bold uppercase tracking-wider">
-              Quick Links
+              {t("footerQuickLinks")}
             </h3>
             <ul className="space-y-2 text-sm text-gray-400">
               <li>
                 <Link to="/" className="hover:text-green-400 transition-colors">
-                  Home
+                  {t("navHome")}
                 </Link>
               </li>
               <li>
                 <Link to="/products" className="hover:text-green-400 transition-colors">
-                  All Products
+                  {t("navProducts")}
                 </Link>
               </li>
               <li>
                 <Link to="/categories" className="hover:text-green-400 transition-colors">
-                  Categories
+                  {t("navCategories")}
                 </Link>
               </li>
               <li>
                 <Link to="/brands" className="hover:text-green-400 transition-colors">
-                  Brands
+                  {t("navBrands")}
                 </Link>
               </li>
             </ul>
@@ -119,27 +121,27 @@ export default function Footer() {
           {/* Customer Account */}
           <div className="space-y-3">
             <h3 className="text-white text-sm font-bold uppercase tracking-wider">
-              Account & Orders
+              {isRtl ? "الحساب والطلبات" : "Account & Orders"}
             </h3>
             <ul className="space-y-2 text-sm text-gray-400">
               <li>
                 <Link to="/profile" className="hover:text-green-400 transition-colors">
-                  My Profile
+                  {t("navProfile")}
                 </Link>
               </li>
               <li>
                 <Link to="/cart" className="hover:text-green-400 transition-colors">
-                  Shopping Cart
+                  {t("navCart")}
                 </Link>
               </li>
               <li>
                 <Link to="/wishlist" className="hover:text-green-400 transition-colors">
-                  Wishlist
+                  {t("navWishlist")}
                 </Link>
               </li>
               <li>
                 <Link to="/allorders" className="hover:text-green-400 transition-colors">
-                  Track Orders
+                  {t("navOrders")}
                 </Link>
               </li>
             </ul>
@@ -148,27 +150,27 @@ export default function Footer() {
           {/* Newsletter Form */}
           <div className="space-y-3">
             <h3 className="text-white text-sm font-bold uppercase tracking-wider">
-              Stay Connected
+              {t("footerSubscribe")}
             </h3>
             <p className="text-xs text-gray-400">
-              Subscribe to get exclusive discounts, new releases, and weekly deals.
+              {t("footerSubscribeSub")}
             </p>
             <form onSubmit={handleSubscribe} className="space-y-2">
               <div className="relative">
-                <FaEnvelope className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs" />
+                <FaEnvelope className="absolute rtl:right-3 ltr:left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Your email address"
-                  className="w-full pl-9 pr-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white outline-none focus:border-green-500 transition-colors"
+                  placeholder={t("footerEmailPlaceholder")}
+                  className="w-full rtl:pr-9 rtl:pl-3 ltr:pl-9 ltr:pr-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white outline-none focus:border-green-500 transition-colors"
                 />
               </div>
               <button
                 type="submit"
                 className="w-full py-2 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl text-xs transition-colors shadow-sm"
               >
-                Subscribe
+                {t("footerSubscribeBtn")}
               </button>
             </form>
           </div>
@@ -177,12 +179,12 @@ export default function Footer() {
         {/* Bottom Copyright */}
         <div className="pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
           <p>
-            &copy; {new Date().getFullYear()} Hermès Store. All rights reserved.
+            {t("footerRights")}
           </p>
           <div className="flex items-center gap-6">
-            <span className="hover:text-gray-400 cursor-pointer">Privacy Policy</span>
-            <span className="hover:text-gray-400 cursor-pointer">Terms of Service</span>
-            <span className="hover:text-gray-400 cursor-pointer">Shipping Rates</span>
+            <span className="hover:text-gray-400 cursor-pointer">{isRtl ? "سياسة الخصوصية" : "Privacy Policy"}</span>
+            <span className="hover:text-gray-400 cursor-pointer">{isRtl ? "شروط الخدمة" : "Terms of Service"}</span>
+            <span className="hover:text-gray-400 cursor-pointer">{isRtl ? "سياسة الشحن" : "Shipping Policy"}</span>
           </div>
         </div>
       </div>

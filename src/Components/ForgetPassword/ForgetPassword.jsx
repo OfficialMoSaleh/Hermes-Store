@@ -7,18 +7,20 @@ import toast from "react-hot-toast";
 import { BiLoaderCircle } from "react-icons/bi";
 import { MdOutlineAlternateEmail, MdOutlineSecurity, MdArrowBack } from "react-icons/md";
 import { FaShieldAlt } from "react-icons/fa";
+import { useTranslation } from "../Context/LanguageContext";
 
 export default function ForgetPassword() {
   const { forgetPasswordApi, verifyResetCodeApi, setEmail } =
     useContext(userContext);
   const [isLoading, setIsLoading] = useState(false);
   const [isResetCode, setIsResetCode] = useState(false);
+  const { t, isRtl } = useTranslation();
   const navigate = useNavigate();
 
   const validationMail = Yup.object({
     email: Yup.string()
-      .required("Email address is required")
-      .email("Please enter a valid email address"),
+      .required(isRtl ? "البريد الإلكتروني مطلوب" : "Email address is required")
+      .email(isRtl ? "يرجى إدخال بريد إلكتروني صحيح" : "Please enter a valid email address"),
   });
 
   const formik1 = useFormik({
@@ -36,15 +38,21 @@ export default function ForgetPassword() {
       if (res?.data?.statusMsg === "success") {
         setIsResetCode(true);
         setEmail(values.email);
-        toast.success(res?.data?.message || "Reset code sent to your email!");
+        toast.success(
+          isRtl ? "تم إرسال رمز التحقق إلى بريدك الإلكتروني بنجاح!" : (res?.data?.message || "Reset code sent to your email!")
+        );
       } else {
         setIsResetCode(false);
         toast.error(
-          res?.response?.data?.message || "Failed to send reset code. Please try again."
+          isRtl
+            ? "فشل إرسال رمز التحقق. يرجى التأكد من البريد المسجل."
+            : (res?.response?.data?.message || "Failed to send reset code. Please try again.")
         );
       }
     } catch (err) {
-      toast.error(err?.response?.data?.message || "An error occurred");
+      toast.error(
+        err?.response?.data?.message || (isRtl ? "حدث خطأ أثناء الإرسال" : "An error occurred")
+      );
     } finally {
       setIsLoading(false);
     }
@@ -52,8 +60,8 @@ export default function ForgetPassword() {
 
   const validationCode = Yup.object({
     resetCode: Yup.string()
-      .required("Verification code is required")
-      .matches(/^[0-9]+$/, "Verification code must contain only numbers"),
+      .required(isRtl ? "رمز التحقق مطلوب" : "Verification code is required")
+      .matches(/^[0-9]+$/, isRtl ? "يجب أن يحتوي الرمز على أرقام فقط" : "Verification code must contain only numbers"),
   });
 
   const formik2 = useFormik({
@@ -69,15 +77,19 @@ export default function ForgetPassword() {
     try {
       const res = await verifyResetCodeApi(values);
       if (res?.data?.status === "Success") {
-        toast.success("Code verified successfully!");
+        toast.success(isRtl ? "تم تأكيد الرمز بنجاح!" : "Code verified successfully!");
         navigate("/resetpassword");
       } else {
         toast.error(
-          res?.response?.data?.message || "Invalid or expired verification code."
+          isRtl
+            ? "رمز التحقق غير صحيح أو انتهت صلاحيته."
+            : (res?.response?.data?.message || "Invalid or expired verification code.")
         );
       }
     } catch (err) {
-      toast.error(err?.response?.data?.message || "An error occurred");
+      toast.error(
+        err?.response?.data?.message || (isRtl ? "حدث خطأ أثناء التحقق" : "An error occurred")
+      );
     } finally {
       setIsLoading(false);
     }
@@ -115,12 +127,10 @@ export default function ForgetPassword() {
             {isResetCode ? <MdOutlineSecurity /> : <FaShieldAlt />}
           </div>
           <h1 className="text-2xl font-bold text-gray-900">
-            {isResetCode ? "Verify Code" : "Forgot Password?"}
+            {isResetCode ? t("verifyCodeTitle") : t("forgetPasswordTitle")}
           </h1>
           <p className="text-gray-500 text-xs sm:text-sm mt-1">
-            {isResetCode
-              ? "Enter the 6-digit security code sent to your email"
-              : "No worries! Enter your registered email to receive a recovery code"}
+            {isResetCode ? t("verifyCodeSub") : t("forgetPasswordSub")}
           </p>
         </div>
 
@@ -131,10 +141,10 @@ export default function ForgetPassword() {
                 htmlFor="resetCode"
                 className="block text-xs font-semibold text-gray-700 mb-1.5"
               >
-                Verification Code
+                {t("resetCodeLabel")}
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                <div className="absolute inset-y-0 ltr:left-0 rtl:right-0 ltr:pl-3.5 rtl:pr-3.5 flex items-center pointer-events-none text-gray-400">
                   <MdOutlineSecurity className="text-lg" />
                 </div>
                 <input
@@ -145,12 +155,13 @@ export default function ForgetPassword() {
                   onBlur={formik2.handleBlur}
                   value={formik2.values.resetCode}
                   onChange={formik2.handleChange}
-                  placeholder="Enter 6-digit code"
-                  className={`w-full pl-10 pr-4 py-2.5 bg-gray-50 border rounded-xl text-sm tracking-widest text-center font-bold focus:bg-white focus:outline-none focus:ring-2 transition-all ${
+                  placeholder={isRtl ? "أدخل الرمز المكون من 6 أرقام" : "Enter 6-digit code"}
+                  className={`w-full ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4 py-2.5 bg-gray-50 border rounded-xl text-sm tracking-widest text-center font-bold focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                     formik2.touched.resetCode && formik2.errors.resetCode
                       ? "border-red-500 focus:ring-red-200"
                       : "border-gray-200 focus:border-green-500 focus:ring-green-100"
                   }`}
+                  dir="ltr"
                 />
               </div>
               {formik2.errors.resetCode && formik2.touched.resetCode && (
@@ -166,9 +177,12 @@ export default function ForgetPassword() {
               className="w-full bg-green-600 hover:bg-green-700 active:scale-98 text-white font-semibold py-2.5 rounded-xl transition-all duration-200 shadow-md shadow-green-200 flex items-center justify-center gap-2 text-sm disabled:opacity-60"
             >
               {isLoading ? (
-                <BiLoaderCircle className="animate-spin text-xl" />
+                <>
+                  <BiLoaderCircle className="animate-spin text-xl" />
+                  <span>{t("verifyingCode")}</span>
+                </>
               ) : (
-                "Verify Code"
+                t("verifyCodeBtn")
               )}
             </button>
 
@@ -177,7 +191,7 @@ export default function ForgetPassword() {
               onClick={() => setIsResetCode(false)}
               className="w-full text-xs text-gray-500 hover:text-gray-700 font-medium py-1 transition-colors"
             >
-              Didn't receive a code? Re-enter email
+              {isRtl ? "لم يصلك الرمز؟ أعد إدخال البريد الإلكتروني" : "Didn't receive a code? Re-enter email"}
             </button>
           </form>
         ) : (
@@ -187,10 +201,10 @@ export default function ForgetPassword() {
                 htmlFor="email"
                 className="block text-xs font-semibold text-gray-700 mb-1.5"
               >
-                Email Address
+                {t("emailLabel")}
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                <div className="absolute inset-y-0 ltr:left-0 rtl:right-0 ltr:pl-3.5 rtl:pr-3.5 flex items-center pointer-events-none text-gray-400">
                   <MdOutlineAlternateEmail className="text-lg" />
                 </div>
                 <input
@@ -201,7 +215,7 @@ export default function ForgetPassword() {
                   value={formik1.values.email}
                   onChange={formik1.handleChange}
                   placeholder="name@example.com"
-                  className={`w-full pl-10 pr-4 py-2.5 bg-gray-50 border rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 transition-all ${
+                  className={`w-full ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4 py-2.5 bg-gray-50 border rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 transition-all ${
                     formik1.touched.email && formik1.errors.email
                       ? "border-red-500 focus:ring-red-200"
                       : "border-gray-200 focus:border-green-500 focus:ring-green-100"
@@ -221,9 +235,12 @@ export default function ForgetPassword() {
               className="w-full bg-green-600 hover:bg-green-700 active:scale-98 text-white font-semibold py-2.5 rounded-xl transition-all duration-200 shadow-md shadow-green-200 flex items-center justify-center gap-2 text-sm disabled:opacity-60"
             >
               {isLoading ? (
-                <BiLoaderCircle className="animate-spin text-xl" />
+                <>
+                  <BiLoaderCircle className="animate-spin text-xl" />
+                  <span>{t("sendingCode")}</span>
+                </>
               ) : (
-                "Send Reset Code"
+                t("sendCodeBtn")
               )}
             </button>
           </form>
@@ -235,8 +252,8 @@ export default function ForgetPassword() {
             to="/login"
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-gray-600 hover:text-green-600 transition-colors"
           >
-            <MdArrowBack className="text-base" />
-            Back to Login
+            <MdArrowBack className="text-base rtl:rotate-180" />
+            {t("backToLogin")}
           </Link>
         </div>
       </div>
